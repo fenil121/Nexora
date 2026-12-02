@@ -1,4 +1,6 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, func
+
+from sqlalchemy import String, Boolean, DateTime, Integer, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
 
@@ -6,17 +8,43 @@ from app.db.database import Base
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
 
-    name = Column(String(100), nullable=False)
+    name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
 
-    email = Column(String(255), unique=True, index=True, nullable=False)
+    email: Mapped[str] = mapped_column(
+        String(255),
+        unique=True,
+        index=True,
+        nullable=False
+    )
 
     # Atyare simple password store karishu
-    password = Column(String(255), nullable=False)
+    password: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False
+    )
 
-    role = Column(String(20), default="customer", nullable=False)
+    role: Mapped[str] = mapped_column(
+        String(20),
+        default="customer",
+        nullable=False
+    )
 
-    is_active = Column(Boolean, default=True, nullable=False)
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False
+    )
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[DateTime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )

@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 
@@ -13,7 +14,9 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 def login(data: UserLogin, db: Session = Depends(get_db)):
 
     # Step 1: Email thi user search karvo
-    user = db.query(User).filter(User.email == data.email).first()
+    user = db.query(User).filter(
+        User.email == data.email
+    ).first()
 
     # Step 2: User na male to error
     if not user:
