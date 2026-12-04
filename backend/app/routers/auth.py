@@ -7,6 +7,10 @@ from app.models.user import User
 from app.db.database import get_db
 
 from app.core.security import hash_password,verify_password
+from app.core.security import create_access_token
+
+from app.core.dependencies import get_current_user
+
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -67,4 +71,24 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
             detail="Invalid password"
         )
 
-    return user
+    access_token = create_access_token({
+        "sub": str(user.id),
+        "role": user.role
+        
+    })
+    
+    return {
+    "access_token": access_token,
+    "token_type": "bearer",
+    "user": user
+}
+
+
+@router.get("/me")
+def get_me(current_user: User = Depends(get_current_user)):
+    return {
+        "id": current_user.id,
+        "name": current_user.name,
+        "email": current_user.email,
+        "role" :current_user.role
+    }   
