@@ -312,7 +312,7 @@ function Landing() {
 
                     <div className="footer-column">
                         <h4>Account</h4>
-                        <a href="/login">Login</a>
+                        <a href="/logic">Login</a>
                         <a href="/register">Create Account</a>
                         <a href="/cart">Shopping Cart</a>
                     </div>

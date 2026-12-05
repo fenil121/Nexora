@@ -207,3 +207,15 @@
         font-size: 12px;
     }
 }
+.login-btn {
+    color: #493324;
+    text-decoration: none;
+}
+
+.login-btn:visited {
+    color: #493324;
+}
+
+.login-btn:hover {
+    color: #6F4E37;
+}

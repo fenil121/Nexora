@@ -1,5 +1,6 @@
 
 import "./Navbar.css";
+import { Link } from "react-router-dom";
 
 function Navbar() {
     return (
@@ -45,13 +46,13 @@ function Navbar() {
 
                     <span className="navbar-divider"></span>
 
-                    <a href="/login" className="login-link">
+                    <Link to="/customer/login" className="login-btn">
                         Login
-                    </a>
+                    </Link>
 
-                    <a href="/register" className="register-link">
+                    <Link href="/customer/register" className="register-link">
                         Get Started <span>↗</span>
-                    </a>
+                    </Link>
 
                 </div>
             </nav>
