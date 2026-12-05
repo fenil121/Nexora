@@ -1,8 +1,11 @@
 
 import "./Navbar.css";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/auth_context";
 
 function Navbar() {
+    const { isLoading, logout, user } = useAuth();
+
     return (
         <header className="navbar-wrapper">
             <nav className="navbar">
@@ -46,13 +49,32 @@ function Navbar() {
 
                     <span className="navbar-divider"></span>
 
-                    <Link to="/customer/login" className="login-btn">
-                        Login
-                    </Link>
+                    {isLoading ? (
+                        <span className="login-btn" role="status">Checking session...</span>
+                    ) : user ? (
+                        <>
+                            <span className="login-btn navbar-user-name" aria-label={`Signed in as ${user.name}`}>
+                                {user.name}
+                            </span>
+                            <button
+                                type="button"
+                                className="login-btn navbar-logout-btn"
+                                onClick={logout}
+                            >
+                                Logout
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <Link to="/customer/login" className="login-btn">
+                                Login
+                            </Link>
 
-                    <Link href="/customer/register" className="register-link">
-                        Get Started <span>↗</span>
-                    </Link>
+                            <Link to="/customer/register" className="register-link">
+                                Get Started <span>↗</span>
+                            </Link>
+                        </>
+                    )}
 
                 </div>
             </nav>

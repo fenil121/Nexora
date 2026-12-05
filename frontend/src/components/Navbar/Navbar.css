@@ -219,3 +219,20 @@
 .login-btn:hover {
     color: #6F4E37;
 }
+
+.navbar-user-name {
+    max-width: 180px;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.navbar-logout-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+}

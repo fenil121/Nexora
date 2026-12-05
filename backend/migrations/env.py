@@ -8,6 +8,7 @@ from alembic import context
 from app.db.database import Base
 from app.core.config import settings
 from app.models.user import User
+from app.models.refresh_session import RefreshSession
 
 
 config = context.config

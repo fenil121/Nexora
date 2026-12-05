@@ -1,22 +1,69 @@
 
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/auth_context";
 import "./customer_login.css";
 
-function CustomerLogin() {
-    return (
-        <div className="customer-login-page">
+function CustomerLogin({ expectedRole = "customer" }) {
+    const navigate = useNavigate();
+    const { authError, clearAuthError, login } = useAuth();
+    const [credentials, setCredentials] = useState({ email: "", password: "" });
+    const [errorMessage, setErrorMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [rememberMe, setRememberMe] = useState(false);
+    const isAdminLogin = expectedRole === "admin";
 
-            {/* Left Branding Section */}
-            <div className="customer-login-brand">
-                <a href="/" className="customer-login-logo">
+    function handleChange(event) {
+        const { name, value } = event.target;
+        setCredentials((currentCredentials) => ({
+            ...currentCredentials,
+            [name]: value,
+        }));
+        setErrorMessage("");
+        clearAuthError();
+    }
+
+    function handleRememberChange(event) {
+        setRememberMe(event.target.checked);
+        clearAuthError();
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+        setErrorMessage("");
+        setIsSubmitting(true);
+
+        try {
+            await login(credentials, expectedRole, rememberMe);
+            navigate("/");
+        } catch (error) {
+            if (error instanceof TypeError) {
+                setErrorMessage("Unable to reach the API. Check the server and try again.");
+            } else if (error instanceof SyntaxError) {
+                setErrorMessage("The API returned an invalid response. Please try again.");
+            } else {
+                setErrorMessage(
+                    error instanceof Error ? error.message : "Login failed. Please try again."
+                );
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
+    return (
+        <main className="customer-login-page">
+            <aside className="customer-login-brand" aria-labelledby="customer-brand-heading">
+                <Link to="/" className="customer-login-logo" aria-label="Nexora home">
                     NEXORA<span>.</span>
-                </a>
+                </Link>
 
                 <div className="customer-brand-content">
                     <span className="customer-brand-tag">
                         YOUR WORLD. YOUR STYLE.
                     </span>
 
-                    <h1>
+                    <h1 id="customer-brand-heading">
                         Welcome back.
                         <br />
                         <span>Good to see you.</span>
@@ -33,27 +80,27 @@ function CustomerLogin() {
                     <span>© 2026 NEXORA</span>
                     <span>MADE FOR EVERYDAY DISCOVERY</span>
                 </div>
-            </div>
+            </aside>
 
-            {/* Right Login Form */}
-            <div className="customer-login-form-section">
-
+            <section className="customer-login-form-section" aria-labelledby="customer-login-heading">
                 <div className="customer-login-form-container">
-
-                    <div className="customer-form-heading">
+                    <header className="customer-form-heading">
                         <span className="customer-form-eyebrow">
-                            CUSTOMER ACCOUNT
+                            {isAdminLogin ? "ADMIN ACCOUNT" : "CUSTOMER ACCOUNT"}
                         </span>
 
-                        <h2>Sign in to Nexora</h2>
+                        <h2 id="customer-login-heading">
+                            {isAdminLogin ? "Admin sign in" : "Sign in to Nexora"}
+                        </h2>
 
                         <p>
-                            Enter your details below to access your account.
+                            {isAdminLogin
+                                ? "Enter your administrator credentials to continue."
+                                : "Enter your details below to access your account."}
                         </p>
-                    </div>
+                    </header>
 
-                    <form className="customer-login-form">
-
+                    <form className="customer-login-form" onSubmit={handleSubmit}>
                         <div className="customer-form-group">
                             <label htmlFor="customer-email">
                                 Email Address
@@ -63,6 +110,8 @@ function CustomerLogin() {
                                 type="email"
                                 id="customer-email"
                                 name="email"
+                                value={credentials.email}
+                                onChange={handleChange}
                                 placeholder="Enter your email address"
                                 autoComplete="email"
                                 required
@@ -75,15 +124,19 @@ function CustomerLogin() {
                                     Password
                                 </label>
 
-                                <a href="/customer/forgot-password">
-                                    Forgot Password?
-                                </a>
+                                {!isAdminLogin && (
+                                    <a href="/customer/forgot-password">
+                                        Forgot Password?
+                                    </a>
+                                )}
                             </div>
 
                             <input
                                 type="password"
                                 id="customer-password"
                                 name="password"
+                                value={credentials.password}
+                                onChange={handleChange}
                                 placeholder="Enter your password"
                                 autoComplete="current-password"
                                 required
@@ -92,38 +145,56 @@ function CustomerLogin() {
 
                         <div className="customer-remember">
                             <label>
-                                <input type="checkbox" name="remember" />
+                                <input
+                                    type="checkbox"
+                                    id="customer-remember"
+                                    name="remember"
+                                    checked={rememberMe}
+                                    onChange={handleRememberChange}
+                                />
                                 <span>Remember me</span>
                             </label>
                         </div>
 
+                        {(errorMessage || authError) && (
+                            <p className="customer-login-feedback" role="alert">
+                                {errorMessage || authError}
+                            </p>
+                        )}
+
                         <button
                             type="submit"
                             className="customer-login-button"
+                            disabled={isSubmitting}
                         >
-                            Sign In <span>↗</span>
+                            {isSubmitting
+                                ? "Signing In..."
+                                : isAdminLogin
+                                    ? "Sign In as Admin"
+                                    : "Sign In"}
+                            <span aria-hidden="true">↗</span>
                         </button>
-
                     </form>
 
-                    <div className="customer-login-divider">
-                        <span>NEW TO NEXORA?</span>
-                    </div>
+                    {!isAdminLogin && (
+                        <>
+                            <div className="customer-login-divider">
+                                <span>NEW TO NEXORA?</span>
+                            </div>
 
-                    <p className="customer-register-text">
-                        Don't have an account?
-                        <a href="/register"> Create Account</a>
-                    </p>
+                            <p className="customer-register-text">
+                                Don't have an account?
+                                <Link to="/customer/register"> Create Account</Link>
+                            </p>
+                        </>
+                    )}
 
-                    <a href="/" className="customer-back-home">
+                    <Link to="/" className="customer-back-home">
                         ← Back to Home
-                    </a>
-
+                    </Link>
                 </div>
-
-            </div>
-
-        </div>
+            </section>
+        </main>
     );
 }
 

@@ -1,6 +1,8 @@
 from pwdlib import PasswordHash
 from datetime import datetime, timedelta, timezone
+import hashlib
 import jwt
+import secrets
 from app.core.config import settings
 
 # Password hashing mate recommended secure algorithm setup kare che
@@ -32,3 +34,11 @@ def create_access_token(data: dict) -> str:
     )
 
     return encoded_jwt
+
+
+def create_refresh_token() -> str:
+    return secrets.token_urlsafe(64)
+
+
+def hash_refresh_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()

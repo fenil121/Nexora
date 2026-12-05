@@ -1,5 +1,5 @@
 
-from sqlalchemy import String, Integer
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -26,13 +26,18 @@ class User(Base):
         nullable=False
     )
 
+    phone_number: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True
+    )
+
     password: Mapped[str] = mapped_column(
         String(255),
         nullable=False
     )
 
     role: Mapped[str] = mapped_column(
-    String(20),
-    default="customer",
-    nullable=False
-)
+        String(20),
+        default="customer",
+        nullable=False
+    )
