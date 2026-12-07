@@ -175,7 +175,8 @@ function Landing() {
                     <div className="category-grid">
                         {categories.map((category) => (
                             <a
-                                href="/products"
+                                id={`category-${category.name.toLowerCase()}`}
+                                href="#products"
                                 className="category-card"
                                 key={category.number}
                             >

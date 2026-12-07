@@ -4,79 +4,137 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/auth_context";
 
 function Navbar() {
-    const { isLoading, logout, user } = useAuth();
+    const { isLoading, user } = useAuth();
+
+    // Close dropdown after selecting a category
+    function closeCategoryMenu(event) {
+        event.currentTarget.closest("details").open = false;
+    }
+
+    // Close dropdown when focus moves outside
+    function closeMenuOnBlur(event) {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+            event.currentTarget.open = false;
+        }
+    }
 
     return (
         <header className="navbar-wrapper">
             <nav className="navbar">
 
                 {/* Brand Logo */}
-                <a href="/" className="navbar-logo">
+                <Link to="/" className="navbar-logo">
                     NEXORA<span>.</span>
-                </a>
+                </Link>
 
                 {/* Navigation Links */}
                 <div className="navbar-links">
-                    <a href="/" className="active">Home</a>
-                    <a href="/products">Shop</a>
-                    <a href="/contactus">Contact us</a>
-                    <a href="#about">About</a>
+
+                    <Link to="/" className="nav-link active">
+                        Home
+                    </Link>
+
+                    <Link to="/products" className="nav-link">
+                        Products
+                    </Link>
+
+                    {/* Categories Dropdown */}
+                    <details
+                        className="navbar-dropdown"
+                        onMouseEnter={(event) => {
+                            event.currentTarget.open = true;
+                        }}
+                        onMouseLeave={(event) => {
+                            event.currentTarget.open = false;
+                        }}
+                        onBlur={closeMenuOnBlur}
+                    >
+                        <summary
+                            className="navbar-dropdown-trigger"
+                            onClick={(event) => {
+                                event.preventDefault();
+                                event.currentTarget.parentElement.open = true;
+                            }}
+                        >
+                            Categories
+                            <span className="dropdown-arrow"></span>
+                        </summary>
+
+                        <div className="navbar-dropdown-menu">
+
+                            <a
+                                href="#category-fashion"
+                                onClick={closeCategoryMenu}
+                            >
+                                Fashion
+                            </a>
+
+                            <a
+                                href="#category-electronics"
+                                onClick={closeCategoryMenu}
+                            >
+                                Electronics
+                            </a>
+
+                            <a
+                                href="#category-accessories"
+                                onClick={closeCategoryMenu}
+                            >
+                                Accessories
+                            </a>
+
+                        </div>
+                    </details>
+
+                    <Link to="/about" className="nav-link">
+                        About Us
+                    </Link>
+
+                    <Link to="/contactus" className="nav-link">
+                        Contact
+                    </Link>
+
                 </div>
 
                 {/* Right Side Actions */}
                 <div className="navbar-actions">
 
-                    <a href="/search" className="nav-icon" aria-label="Search">
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="7" />
-                            <path d="m16 16 4 4" />
-                        </svg>
-                    </a>
-
-                    <a href="/wishlist" className="nav-icon" aria-label="Wishlist">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-                        </svg>
-                    </a>
-
-                    <a href="/cart" className="nav-icon cart-icon" aria-label="Cart">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M3 3h2l2.2 12.2a2 2 0 0 0 2 1.8h8.9a2 2 0 0 0 2-1.6L22 8H6" />
-                            <circle cx="10" cy="21" r="1" />
-                            <circle cx="18" cy="21" r="1" />
-                        </svg>
-                    </a>
-
-                    <span className="navbar-divider"></span>
-
                     {isLoading ? (
-                        <span className="login-btn" role="status">Checking session...</span>
+                        <span className="login-btn" role="status">
+                            Checking...
+                        </span>
                     ) : user ? (
-                        <>
-                            <span className="login-btn navbar-user-name" aria-label={`Signed in as ${user.name}`}>
+                        <div className="navbar-profile">
+
+                            <span className="navbar-avatar">
+                                {user.name?.charAt(0).toUpperCase() || "U"}
+                            </span>
+
+                            <span className="navbar-user-name">
                                 {user.name}
                             </span>
-                            <button
-                                type="button"
-                                className="login-btn navbar-logout-btn"
-                                onClick={logout}
-                            >
-                                Logout
-                            </button>
-                        </>
+
+                        </div>
                     ) : (
                         <>
-                            <Link to="/customer/login" className="login-btn">
+                            <Link
+                                to="/customer/login"
+                                className="login-btn"
+                            >
                                 Login
                             </Link>
 
-                            <Link to="/customer/register" className="register-link">
-                                Get Started <span>↗</span>
+                            <Link
+                                to="/customer/register"
+                                className="register-btn"
+                            >
+                                Register
                             </Link>
                         </>
                     )}
 
                 </div>
+
             </nav>
         </header>
     );

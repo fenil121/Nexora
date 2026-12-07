@@ -181,6 +181,60 @@ export function AuthProvider({ children }) {
         navigate(loginPath, { replace: true });
     }, [navigate, user]);
 
+    const adminApiRequest = useCallback(async (path, options = {}) => {
+        const requestWithToken = (token) => requestJson(path, {
+            ...options,
+            headers: {
+                ...options.headers,
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        const storedAuth = readStoredAuth();
+
+        if (!storedAuth?.token) {
+            throw new AuthRequestError("Your administrator session is missing.", 401);
+        }
+
+        try {
+            return await requestWithToken(storedAuth.token);
+        } catch (error) {
+            if (!(error instanceof AuthRequestError) || error.status !== 401) {
+                throw error;
+            }
+        }
+
+        try {
+            const refreshed = await requestRefresh();
+            if (!refreshed.access_token) {
+                throw new Error("The API returned incomplete refresh information.");
+            }
+            const currentUser = await requestCurrentUser(refreshed.access_token);
+
+            if (currentUser.role !== "admin") {
+                throw new AuthRequestError("Admin access required.", 403);
+            }
+
+            storeAuth(refreshed.access_token, currentUser, refreshed.remember_me);
+            setUser(currentUser);
+            setStatus("authenticated");
+            return await requestWithToken(refreshed.access_token);
+        } catch (error) {
+            if (isAuthFailure(error)) {
+                await clearServerRefreshSession();
+                clearStoredAuth();
+                setUser(null);
+                setStatus("unauthenticated");
+                setAuthError("Your session expired. Please sign in again.");
+            }
+            throw error;
+        }
+    }, []);
+
+    const loadAdminDashboard = useCallback(
+        () => adminApiRequest("/admin/dashboard"),
+        [adminApiRequest],
+    );
+
     useEffect(() => {
         if (bootstrapStarted.current) {
             return;
@@ -225,6 +279,14 @@ export function AuthProvider({ children }) {
                 setUser(currentUser);
                 setStatus("authenticated");
                 setAuthError("");
+                if (location.pathname === "/customer/login" || location.pathname === "/admin/login") {
+                    navigate(
+                        location.pathname === "/admin/login" && currentUser.role === "admin"
+                            ? "/admin/dashboard"
+                            : "/",
+                        { replace: true },
+                    );
+                }
             } catch (error) {
                 if (isAuthFailure(error)) {
                     const serverLogoutError = await clearServerRefreshSession();
@@ -266,7 +328,9 @@ export function AuthProvider({ children }) {
         clearAuthError,
         login,
         logout,
-    }), [user, status, authError, clearAuthError, login, logout]);
+        adminApiRequest,
+        loadAdminDashboard,
+    }), [user, status, authError, clearAuthError, login, logout, adminApiRequest, loadAdminDashboard]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
