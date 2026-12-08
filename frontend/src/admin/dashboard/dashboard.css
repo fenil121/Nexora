@@ -174,65 +174,57 @@
     font-size: 12px;
 }
 
-.admin-status-chart-list {
-    margin: 0;
-    min-height: 190px;
-    padding: 17px 4px 0;
-    display: flex;
-    align-items: flex-end;
-    gap: 13px;
+.admin-line-chart-scroll {
+    width: 100%;
+    padding-top: 15px;
     overflow-x: auto;
+    scrollbar-color: #d6cec7 transparent;
+    scrollbar-width: thin;
+}
+
+.admin-line-chart {
+    max-width: none;
+    display: block;
+}
+
+.admin-line-chart-gridline {
+    stroke: #eee9e4;
+    stroke-dasharray: 3 4;
+    stroke-width: 1;
+}
+
+.admin-line-chart-axis {
+    stroke: #cfc5bc;
+    stroke-width: 1;
+}
+
+.admin-line-chart-axis-label {
+    fill: #81776f;
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.admin-line-chart-legend {
+    margin: 12px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 16px;
     list-style: none;
 }
 
-.admin-status-chart-column {
-    min-width: 62px;
-    min-height: 160px;
-    display: flex;
-    flex: 1 0 62px;
-    flex-direction: column;
+.admin-line-chart-legend li {
+    display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
     gap: 6px;
-}
-
-.admin-status-chart-value {
-    color: var(--dashboard-ink);
-    font-size: 11px;
-}
-
-.admin-status-chart-track {
-    width: 26px;
-    height: 118px;
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-    border-radius: 4px 4px 0 0;
-    background: #f0ece8;
-}
-
-.admin-status-chart-track span {
-    width: 100%;
-    min-height: 3px;
-    display: block;
-    border-radius: 4px 4px 0 0;
-    background: var(--dashboard-brown);
-    transition: height 250ms ease;
-}
-
-.admin-status-chart-label {
-    width: 100%;
-    min-height: 27px;
-    display: block;
-    overflow-wrap: anywhere;
     color: #594b41;
-    font-size: 9px;
-    line-height: 1.35;
-    text-align: center;
+    font-size: 10px;
 }
 
-.admin-status-chart-payments .admin-status-chart-track span {
-    background: #8c82bd;
+.admin-line-chart-legend li > span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
 }
 
 .admin-status-chart-empty {

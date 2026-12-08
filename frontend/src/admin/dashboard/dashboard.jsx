@@ -7,21 +7,68 @@ import "./dashboard.css";
 const overviewItems = [
     { label: "Total customers", key: "total_customers", icon: "♙" },
     { label: "Total admins", key: "total_admins", icon: "♙" },
-    { label: "Categories", key: "total_categories", icon: "◇" },
+    { label: "Incoming payment total", key: "incoming_payment_total", icon: "₹" },
     { label: "Total products", key: "total_products", icon: "▣" },
 ];
 
-function getStatusCounts(orders, field) {
-    const counts = new Map();
+const chartColors = ["#6f4e37", "#8c82bd", "#54857b", "#c18a50", "#667fa0", "#aa5e5e", "#829653"];
 
+function getStatusSeries(orders, field) {
+    const countsByDate = new Map();
+    const statusSet = new Set();
     orders.forEach((order) => {
+        const createdAt = new Date(order.created_at);
+        if (Number.isNaN(createdAt.getTime())) {
+            throw new Error("An order has an invalid creation date, so the status trend cannot be plotted.");
+        }
+
+        const date = createdAt.toISOString().slice(0, 10);
         const status = order[field] || "unknown";
-        counts.set(status, (counts.get(status) || 0) + 1);
+        if (!countsByDate.has(date)) {
+            countsByDate.set(date, new Map());
+        }
+        const dailyCounts = countsByDate.get(date);
+        dailyCounts.set(status, (dailyCounts.get(status) || 0) + 1);
+        statusSet.add(status);
     });
 
-    return [...counts.entries()]
-        .map(([status, count]) => ({ status, count }))
-        .sort((left, right) => right.count - left.count || left.status.localeCompare(right.status));
+    const dates = [...countsByDate.keys()].sort();
+    const statuses = [...statusSet].sort();
+    const series = statuses.map((status, index) => ({
+        status,
+        color: chartColors[index % chartColors.length],
+        values: dates.map((date) => countsByDate.get(date).get(status) || 0),
+    }));
+
+    return { dates, series };
+}
+
+function getDailySalesSeries(orders) {
+    const totalsByDate = new Map();
+    orders.forEach((order) => {
+        if (["cancelled", "returned"].includes(order.order_status?.toLowerCase())) {
+            return;
+        }
+
+        const createdAt = new Date(order.created_at);
+        const amount = Number(order.total_amount);
+        if (Number.isNaN(createdAt.getTime()) || !Number.isFinite(amount)) {
+            throw new Error("An order has invalid date or amount data, so daily sales cannot be plotted.");
+        }
+
+        const date = createdAt.toISOString().slice(0, 10);
+        totalsByDate.set(date, (totalsByDate.get(date) || 0) + amount);
+    });
+
+    const dates = [...totalsByDate.keys()].sort();
+    const values = dates.map((date) => totalsByDate.get(date));
+    return {
+        dates,
+        series: dates.length
+            ? [{ status: "Sales", color: "#8c82bd", values }]
+            : [],
+        total: values.reduce((sum, amount) => sum + amount, 0),
+    };
 }
 
 function formatStatus(status) {
@@ -31,9 +78,74 @@ function formatStatus(status) {
         .join(" ");
 }
 
-function StatusChart({ title, description, statuses, variant, isLoading, error }) {
-    const maxCount = Math.max(...statuses.map(({ count }) => count), 1);
-    const total = statuses.reduce((sum, { count }) => sum + count, 0);
+function formatCurrency(value, compact = false) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        ...(compact
+            ? { notation: "compact", maximumFractionDigits: 1 }
+            : { maximumFractionDigits: 2 }),
+    }).format(value);
+}
+
+function getIncomingPaymentTotal(orders) {
+    let total = 0;
+    for (const order of orders) {
+        if (order.payment_status?.toLowerCase() !== "paid") {
+            continue;
+        }
+
+        const amount = Number(order.total_amount);
+        if (!Number.isFinite(amount)) {
+            return { total: null, error: "A paid order has an invalid amount." };
+        }
+        total += amount;
+        if (!Number.isFinite(total)) {
+            return { total: null, error: "Paid order amounts exceed the supported total." };
+        }
+    }
+    return { total, error: "" };
+}
+
+function formatChartDate(date) {
+    return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+    });
+}
+
+function StatusChart({ title, description, orders, field, variant, isLoading, error, mode = "status" }) {
+    let chartData = { dates: [], series: [], total: orders.length };
+    let chartError = "";
+    try {
+        chartData = mode === "sales"
+            ? getDailySalesSeries(orders)
+            : { ...getStatusSeries(orders, field), total: orders.length };
+    } catch (dataError) {
+        chartError = dataError instanceof Error ? dataError.message : "Unable to plot status trends.";
+    }
+
+    const { dates, series, total } = chartData;
+    const maxCount = Math.max(...series.flatMap(({ values }) => values), 1);
+    const chartWidth = Math.max(520, dates.length * 72 + 76);
+    const chartHeight = 250;
+    const chartPadding = { top: 18, right: 18, bottom: 42, left: 36 };
+    const plotWidth = chartWidth - chartPadding.left - chartPadding.right;
+    const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
+    const xPosition = (index) => dates.length === 1
+        ? chartPadding.left + plotWidth / 2
+        : chartPadding.left + (index / (dates.length - 1)) * plotWidth;
+    const yPosition = (value) => (
+        chartPadding.top + plotHeight - (value / maxCount) * plotHeight
+    );
+    const yTicks = [...new Set([0, Math.round(maxCount / 2), maxCount])];
+    const labelStep = Math.max(1, Math.ceil(dates.length / 7));
+    const dateLabels = dates
+        .map((date, index) => ({ date, index }))
+        .filter(({ index }) => (
+            index === 0 || index === dates.length - 1 || index % labelStep === 0
+        ));
+    const hasError = Boolean(error || chartError);
 
     return (
         <article className={`admin-status-chart admin-status-chart-${variant}`}>
@@ -42,35 +154,122 @@ function StatusChart({ title, description, statuses, variant, isLoading, error }
                     <h2>{title}</h2>
                     <p>{description}</p>
                 </div>
-                <strong>{isLoading || error ? "—" : total}</strong>
+                <strong>{isLoading || hasError ? "—" : mode === "sales" ? formatCurrency(total) : total}</strong>
             </header>
 
             {isLoading ? (
-                <p className="admin-status-chart-empty" role="status">Loading status data...</p>
-            ) : error ? (
-                <p className="admin-status-chart-empty" role="alert">Status data could not be loaded.</p>
-            ) : statuses.length ? (
-                <ul className="admin-status-chart-list">
-                    {statuses.map(({ status, count }) => (
-                        <li
-                            className="admin-status-chart-column"
-                            key={status}
-                            aria-label={`${formatStatus(status)}: ${count} orders`}
+                <p className="admin-status-chart-empty" role="status">
+                    Loading {mode === "sales" ? "sales" : "status"} data...
+                </p>
+            ) : hasError ? (
+                <p className="admin-status-chart-empty" role="alert">
+                    {chartError || `${mode === "sales" ? "Sales" : "Status"} data could not be loaded.`}
+                </p>
+            ) : dates.length ? (
+                <>
+                    <div className="admin-line-chart-scroll">
+                        <svg
+                            className="admin-line-chart"
+                            width={chartWidth}
+                            height={chartHeight}
+                            viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                            role="img"
+                            aria-label={mode === "sales"
+                                ? `${title} total sales by order creation date`
+                                : `${title} by current status over order creation dates`}
                         >
-                            <strong className="admin-status-chart-value">{count}</strong>
-                            <div className="admin-status-chart-track" aria-hidden="true">
-                                <span style={{ height: `${(count / maxCount) * 100}%` }} />
-                            </div>
-                            <span className="admin-status-chart-label" title={formatStatus(status)}>
-                                {formatStatus(status)}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
+                            {yTicks.map((tick) => (
+                                <g key={tick}>
+                                    <line
+                                        x1={chartPadding.left}
+                                        x2={chartWidth - chartPadding.right}
+                                        y1={yPosition(tick)}
+                                        y2={yPosition(tick)}
+                                        className="admin-line-chart-gridline"
+                                    />
+                                    <text
+                                        x={chartPadding.left - 9}
+                                        y={yPosition(tick) + 3}
+                                        textAnchor="end"
+                                        className="admin-line-chart-axis-label"
+                                    >
+                                        {mode === "sales" ? formatCurrency(tick, true) : tick}
+                                    </text>
+                                </g>
+                            ))}
+                            <line
+                                x1={chartPadding.left}
+                                x2={chartWidth - chartPadding.right}
+                                y1={chartHeight - chartPadding.bottom}
+                                y2={chartHeight - chartPadding.bottom}
+                                className="admin-line-chart-axis"
+                            />
+                            {series.map((item) => {
+                                const points = item.values.map((value, index) => (
+                                    `${xPosition(index)},${yPosition(value)}`
+                                ));
+                                return (
+                                    <g key={item.status}>
+                                        <polyline
+                                            points={points.join(" ")}
+                                            fill="none"
+                                            stroke={item.color}
+                                            strokeWidth="2.5"
+                                            strokeLinejoin="round"
+                                            strokeLinecap="round"
+                                        />
+                                        {item.values.map((value, index) => (
+                                            <circle
+                                                key={dates[index]}
+                                                cx={xPosition(index)}
+                                                cy={yPosition(value)}
+                                                r="3.5"
+                                                fill={item.color}
+                                            >
+                                                <title>
+                                                    `${formatStatus(item.status)} · ${dates[index]}: ${
+                                                        mode === "sales" ? formatCurrency(value) : value
+                                                    }`
+                                                </title>
+                                            </circle>
+                                        ))}
+                                    </g>
+                                );
+                            })}
+                            {dateLabels.map(({ date, index }) => (
+                                <text
+                                    key={date}
+                                    x={xPosition(index)}
+                                    y={chartHeight - 14}
+                                    textAnchor={index === 0 ? "start" : index === dates.length - 1 ? "end" : "middle"}
+                                    className="admin-line-chart-axis-label"
+                                >
+                                    {formatChartDate(date)}
+                                </text>
+                            ))}
+                        </svg>
+                    </div>
+                    <ul className="admin-line-chart-legend">
+                        {series.map((item) => (
+                            <li key={item.status}>
+                                <span style={{ backgroundColor: item.color }} aria-hidden="true" />
+                                {formatStatus(item.status)}
+                            </li>
+                        ))}
+                    </ul>
+                </>
             ) : (
-                <p className="admin-status-chart-empty">No order data available yet.</p>
+                <p className="admin-status-chart-empty">
+                    {mode === "sales" ? "No sales orders in current data." : "No order data available yet."}
+                </p>
             )}
-            <p className="admin-status-chart-total">Orders in current data</p>
+            <p className="admin-status-chart-total">
+                {isLoading || hasError
+                    ? mode === "sales" ? "Daily sales value" : "Order status over creation dates"
+                    : mode === "sales"
+                        ? "Total order value by creation date (excluding cancelled and returned)"
+                        : `${total} orders in current data`}
+            </p>
         </article>
     );
 }
@@ -90,6 +289,7 @@ function AdminDashboard() {
     const [dashboardError, setDashboardError] = useState("");
     const [isDashboardLoading, setIsDashboardLoading] = useState(true);
     const [reloadKey, setReloadKey] = useState(0);
+    const incomingPayments = getIncomingPaymentTotal(orders);
 
     useEffect(() => {
         if (isLoading) {
@@ -212,12 +412,18 @@ function AdminDashboard() {
                                 <strong className="admin-metric-value">
                                     {isDashboardLoading
                                         ? "—"
-                                        : dashboardData?.statistics?.[item.key] ?? "—"}
+                                        : item.key === "incoming_payment_total"
+                                            ? dashboardError || incomingPayments.error
+                                                ? "—"
+                                                : formatCurrency(incomingPayments.total)
+                                            : dashboardData?.statistics?.[item.key] ?? "—"}
                                 </strong>
                                 <span className="admin-metric-caption">
                                     {isDashboardLoading
                                         ? "Loading..."
-                                        : item.key === "total_products"
+                                        : item.key === "incoming_payment_total"
+                                            ? incomingPayments.error || "Orders marked paid"
+                                            : item.key === "total_products"
                                             ? "In product catalog"
                                             : "From store data"}
                                 </span>
@@ -237,16 +443,18 @@ function AdminDashboard() {
                     >
                         <StatusChart
                             title="Orders"
-                            description="Current orders by order status"
-                            statuses={getStatusCounts(orders, "order_status")}
+                            description="Orders by current order status over creation dates"
+                            orders={orders}
+                            field="order_status"
                             variant="orders"
                             isLoading={isDashboardLoading}
                             error={dashboardError}
                         />
                         <StatusChart
                             title="Payments"
-                            description="Orders grouped by payment status"
-                            statuses={getStatusCounts(orders, "payment_status")}
+                            description="Total sales value by order creation date"
+                            orders={orders}
+                            mode="sales"
                             variant="payments"
                             isLoading={isDashboardLoading}
                             error={dashboardError}
