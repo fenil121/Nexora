@@ -324,38 +324,79 @@
 }
 
 /* User Profile */
+.navbar-account-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.navbar-cart-link {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    color: #493324;
+    text-decoration: none;
+}
+
+.navbar-cart-link:hover {
+    color: #6f4e37;
+}
+
+.navbar-cart-link > svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.navbar-cart-count {
+    position: absolute;
+    top: -1px;
+    right: -3px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #faf9f7;
+    border-radius: 999px;
+    background: #6f4e37;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.navbar-cart-count.has-error {
+    background: #a43535;
+}
+
 .navbar-profile {
-    display: flex;
+    width: 38px;
+    height: 38px;
+    display: grid;
     align-items: center;
-    gap: 10px;
-    color: #493324;
-}
-
-.navbar-avatar {
-    width: 34px;
-    height: 34px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
+    justify-items: center;
+    border: 1px solid #e9e3dd;
     border-radius: 50%;
-    background: #E6E6FA;
+    background: #e6e6fa;
     color: #493324;
-
-    font-size: 14px;
-    font-weight: 700;
+    text-decoration: none;
 }
 
-.navbar-user-name {
-    max-width: 150px;
-    overflow: hidden;
-
-    font-size: 14px;
-    font-weight: 650;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.navbar-profile > svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
 }
 
 /* Focus Accessibility */
@@ -395,6 +436,10 @@
         gap: 8px;
         margin-left: auto;
     }
+
+    .navbar-account-actions {
+        gap: 9px;
+    }
 }
 
 /* Small Screen */
@@ -416,6 +461,10 @@
 
     .navbar-actions {
         margin-left: auto;
+    }
+
+    .navbar-account-actions {
+        gap: 7px;
     }
 }
 
@@ -440,6 +489,12 @@
 
     .navbar-actions {
         gap: 5px;
+    }
+
+    .navbar-cart-link,
+    .navbar-profile {
+        width: 34px;
+        height: 34px;
     }
 
     .nav-link,

@@ -11,16 +11,82 @@ const overviewItems = [
     { label: "Total products", key: "total_products", icon: "▣" },
 ];
 
+function getStatusCounts(orders, field) {
+    const counts = new Map();
+
+    orders.forEach((order) => {
+        const status = order[field] || "unknown";
+        counts.set(status, (counts.get(status) || 0) + 1);
+    });
+
+    return [...counts.entries()]
+        .map(([status, count]) => ({ status, count }))
+        .sort((left, right) => right.count - left.count || left.status.localeCompare(right.status));
+}
+
+function formatStatus(status) {
+    return status
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+}
+
+function StatusChart({ title, description, statuses, variant, isLoading, error }) {
+    const maxCount = Math.max(...statuses.map(({ count }) => count), 1);
+    const total = statuses.reduce((sum, { count }) => sum + count, 0);
+
+    return (
+        <article className={`admin-status-chart admin-status-chart-${variant}`}>
+            <header className="admin-status-chart-heading">
+                <div>
+                    <h2>{title}</h2>
+                    <p>{description}</p>
+                </div>
+                <strong>{isLoading || error ? "—" : total}</strong>
+            </header>
+
+            {isLoading ? (
+                <p className="admin-status-chart-empty" role="status">Loading status data...</p>
+            ) : error ? (
+                <p className="admin-status-chart-empty" role="alert">Status data could not be loaded.</p>
+            ) : statuses.length ? (
+                <ul className="admin-status-chart-list">
+                    {statuses.map(({ status, count }) => (
+                        <li
+                            className="admin-status-chart-column"
+                            key={status}
+                            aria-label={`${formatStatus(status)}: ${count} orders`}
+                        >
+                            <strong className="admin-status-chart-value">{count}</strong>
+                            <div className="admin-status-chart-track" aria-hidden="true">
+                                <span style={{ height: `${(count / maxCount) * 100}%` }} />
+                            </div>
+                            <span className="admin-status-chart-label" title={formatStatus(status)}>
+                                {formatStatus(status)}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="admin-status-chart-empty">No order data available yet.</p>
+            )}
+            <p className="admin-status-chart-total">Orders in current data</p>
+        </article>
+    );
+}
+
 function AdminDashboard() {
     const navigate = useNavigate();
     const {
         authError,
+        adminApiRequest,
         isLoading,
         loadAdminDashboard,
         status,
         user,
     } = useAuth();
     const [dashboardData, setDashboardData] = useState(null);
+    const [orders, setOrders] = useState([]);
     const [dashboardError, setDashboardError] = useState("");
     const [isDashboardLoading, setIsDashboardLoading] = useState(true);
     const [reloadKey, setReloadKey] = useState(0);
@@ -44,10 +110,14 @@ function AdminDashboard() {
 
         let isCurrentRequest = true;
 
-        loadAdminDashboard()
-            .then((result) => {
+        Promise.all([
+            loadAdminDashboard(),
+            adminApiRequest("/admin/orders/"),
+        ])
+            .then(([result, orderResults]) => {
                 if (isCurrentRequest) {
                     setDashboardData(result);
+                    setOrders(orderResults);
                 }
             })
             .catch((error) => {
@@ -68,7 +138,7 @@ function AdminDashboard() {
         return () => {
             isCurrentRequest = false;
         };
-    }, [loadAdminDashboard, reloadKey, status, user?.role]);
+    }, [adminApiRequest, loadAdminDashboard, reloadKey, status, user?.role]);
 
     if (isLoading || (status === "authenticated" && user?.role !== "admin")) {
         return (
@@ -158,6 +228,29 @@ function AdminDashboard() {
                                 )}
                             </article>
                         ))}
+                    </section>
+
+                    <section
+                        className="admin-status-chart-grid"
+                        aria-label="Orders and payments by status"
+                        aria-busy={isDashboardLoading}
+                    >
+                        <StatusChart
+                            title="Orders"
+                            description="Current orders by order status"
+                            statuses={getStatusCounts(orders, "order_status")}
+                            variant="orders"
+                            isLoading={isDashboardLoading}
+                            error={dashboardError}
+                        />
+                        <StatusChart
+                            title="Payments"
+                            description="Orders grouped by payment status"
+                            statuses={getStatusCounts(orders, "payment_status")}
+                            variant="payments"
+                            isLoading={isDashboardLoading}
+                            error={dashboardError}
+                        />
                     </section>
 
                     <footer className="admin-dashboard-footer">

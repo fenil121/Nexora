@@ -11,6 +11,9 @@ import "./catalog.css";
 function StoreProducts() {
     const { categories, error, isLoading, products, retry } = useCatalogData();
     const [search, setSearch] = useState("");
+    const [minPrice, setMinPrice] = useState("");
+    const [maxPrice, setMaxPrice] = useState("");
+    const [sortBy, setSortBy] = useState("");
     const [searchParams, setSearchParams] = useSearchParams();
     const categoryId = Number(searchParams.get("category"));
     const selectedCategory = categories.find((category) => category.id === categoryId);
@@ -19,9 +22,12 @@ function StoreProducts() {
         const category = categories.find((item) => item.id === categoryId);
         const categoryIds = category ? [category.id] : null;
 
-        return products.filter((product) => {
+        const matchingProducts = products.filter((product) => {
             const matchesCategory = !categoryIds
                 || categoryIds.includes(product.category_id);
+            const price = Number(product.selling_price);
+            const matchesMinPrice = !minPrice || price >= Number(minPrice);
+            const matchesMaxPrice = !maxPrice || price <= Number(maxPrice);
             const categoryName = categories.find(
                 (category) => category.id === product.category_id,
             );
@@ -32,9 +38,22 @@ function StoreProducts() {
                 categoryName ? getCategoryLabel(categoryName, categories) : "",
             ].some((value) => value?.toLowerCase().includes(query));
 
-            return matchesCategory && matchesSearch;
+            return matchesCategory && matchesSearch && matchesMinPrice && matchesMaxPrice;
         });
-    }, [categories, categoryId, products, search]);
+
+        return matchingProducts.sort((left, right) => {
+            if (sortBy === "price-low-high") {
+                return Number(left.selling_price) - Number(right.selling_price);
+            }
+            if (sortBy === "price-high-low") {
+                return Number(right.selling_price) - Number(left.selling_price);
+            }
+            if (sortBy === "name") {
+                return left.name.localeCompare(right.name);
+            }
+            return 0;
+        });
+    }, [categories, categoryId, maxPrice, minPrice, products, search, sortBy]);
 
     function handleCategoryChange(event) {
         const value = event.target.value;
@@ -89,6 +108,34 @@ function StoreProducts() {
                             placeholder="Product name, brand or SKU"
                         />
                     </label>
+                    <fieldset className="storefront-price-range">
+                        <legend>Price range</legend>
+                        <input
+                            type="number"
+                            min="0"
+                            value={minPrice}
+                            onChange={(event) => setMinPrice(event.target.value)}
+                            placeholder="Min"
+                            aria-label="Minimum price"
+                        />
+                        <input
+                            type="number"
+                            min="0"
+                            value={maxPrice}
+                            onChange={(event) => setMaxPrice(event.target.value)}
+                            placeholder="Max"
+                            aria-label="Maximum price"
+                        />
+                    </fieldset>
+                    <label className="storefront-catalog-filter storefront-sort-filter">
+                        <span>Sort by</span>
+                        <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+                            <option value="">Featured</option>
+                            <option value="price-low-high">Price: low to high</option>
+                            <option value="price-high-low">Price: high to low</option>
+                            <option value="name">Name</option>
+                        </select>
+                    </label>
                 </div>
 
                 {error && (
@@ -114,11 +161,13 @@ function StoreProducts() {
                                     <article className="storefront-product-card" key={product.id}>
                                         <div className="storefront-product-image">
                                             {product.image_url ? (
-                                                <img src={product.image_url} alt={product.name} loading="lazy" />
+                                                <Link to={`/products/${product.id}`} aria-label={`View ${product.name}`}>
+                                                    <img src={product.image_url} alt={product.name} loading="lazy" />
+                                                </Link>
                                             ) : (
-                                                <div className="storefront-product-placeholder" aria-label={`${product.name} image unavailable`}>
+                                                <Link to={`/products/${product.id}`} className="storefront-product-placeholder" aria-label={`View ${product.name}`}>
                                                     NEXORA
-                                                </div>
+                                                </Link>
                                             )}
                                             {product.is_featured && (
                                                 <span className="storefront-product-badge">FEATURED</span>
@@ -130,7 +179,11 @@ function StoreProducts() {
                                                     ? getCategoryLabel(category, categories)
                                                     : "Nexora"}
                                             </span>
-                                            <h2>{product.name}</h2>
+                                            <h2>
+                                                <Link to={`/products/${product.id}`} className="storefront-product-title">
+                                                    {product.name}
+                                                </Link>
+                                            </h2>
                                             {product.brand && (
                                                 <p className="storefront-product-brand">{product.brand}</p>
                                             )}

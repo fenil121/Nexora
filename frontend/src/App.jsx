@@ -1,16 +1,47 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Landing from "./customer/landing/landing";
 import StoreProducts from "./customer/storefront/products";
 import StoreCategories from "./customer/storefront/categories";
+import ProductDetails from "./customer/storefront/product_details";
+import {
+    AddressBookPage,
+    CartPage,
+    CheckoutPage,
+    OrderDetailsPage,
+    OrdersPage,
+    ProfilePage,
+    SettingsPage,
+} from "./customer/account/account";
 import CustomerLogin from "./customer/auth/customer_login";
 import CustomerRegister from "./customer/auth/customer_register";
 import AdminLogin from "./admin/auth/admin_login";
 import AdminDashboard from "./admin/dashboard/dashboard";
+import { AdminOrderDetailsPage, AdminOrdersPage } from "./admin/orders/orders";
 import AdminProducts from "./admin/catalog/products";
 import AddProduct from "./admin/catalog/add_product";
 import AddCategory from "./admin/catalog/add_category";
 import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./context/auth_context";
+
+function CustomerOnly({ children }) {
+    const location = useLocation();
+    const { isLoading, status, user } = useAuth();
+
+    if (isLoading) {
+        return <main className="storefront-catalog-state" role="status">Checking your account...</main>;
+    }
+
+    if (status !== "authenticated") {
+        return <Navigate to="/customer/login" replace state={{ from: location }} />;
+    }
+
+    if (user?.role !== "customer") {
+        return <Navigate to="/admin/dashboard" replace />;
+    }
+
+    return children;
+}
 
 function App() {
     return (
@@ -19,12 +50,22 @@ function App() {
                 <Routes>
                     <Route path="/" element={<Landing />} />
                     <Route path="/products" element={<StoreProducts />} />
+                    <Route path="/products/:productId" element={<ProductDetails />} />
                     <Route path="/categories" element={<StoreCategories />} />
                     <Route path="/categories/:categoryId" element={<StoreCategories />} />
                     <Route path="/customer/login" element={<CustomerLogin />} />
                     <Route path="/customer/register" element={<CustomerRegister />} />
+                    <Route path="/cart" element={<CustomerOnly><CartPage /></CustomerOnly>} />
+                    <Route path="/checkout" element={<CustomerOnly><CheckoutPage /></CustomerOnly>} />
+                    <Route path="/account" element={<CustomerOnly><ProfilePage /></CustomerOnly>} />
+                    <Route path="/account/settings" element={<CustomerOnly><SettingsPage /></CustomerOnly>} />
+                    <Route path="/account/addresses" element={<CustomerOnly><AddressBookPage /></CustomerOnly>} />
+                    <Route path="/account/orders" element={<CustomerOnly><OrdersPage /></CustomerOnly>} />
+                    <Route path="/account/orders/:orderId" element={<CustomerOnly><OrderDetailsPage /></CustomerOnly>} />
                     <Route path="/admin/login" element={<AdminLogin />} />
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                    <Route path="/admin/orders" element={<AdminOrdersPage />} />
+                    <Route path="/admin/orders/:orderId" element={<AdminOrderDetailsPage />} />
                     <Route path="/admin/products" element={<AdminProducts />} />
                     <Route path="/admin/products/add" element={<AddProduct />} />
                     <Route path="/admin/products/:productId/edit" element={<AddProduct />} />

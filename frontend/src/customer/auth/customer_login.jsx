@@ -1,11 +1,12 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/auth_context";
 import "./customer_login.css";
 
 function CustomerLogin({ expectedRole = "customer" }) {
     const navigate = useNavigate();
+    const location = useLocation();
     const { authError, clearAuthError, login } = useAuth();
     const [credentials, setCredentials] = useState({ email: "", password: "" });
     const [errorMessage, setErrorMessage] = useState("");
@@ -35,7 +36,12 @@ function CustomerLogin({ expectedRole = "customer" }) {
 
         try {
             await login(credentials, expectedRole, rememberMe);
-            navigate("/");
+            navigate(
+                isAdminLogin
+                    ? "/admin/dashboard"
+                    : location.state?.from?.pathname || "/",
+                { replace: true },
+            );
         } catch (error) {
             if (error instanceof TypeError) {
                 setErrorMessage("Unable to reach the API. Check the server and try again.");

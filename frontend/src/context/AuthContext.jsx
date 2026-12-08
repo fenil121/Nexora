@@ -181,7 +181,7 @@ export function AuthProvider({ children }) {
         navigate(loginPath, { replace: true });
     }, [navigate, user]);
 
-    const adminApiRequest = useCallback(async (path, options = {}) => {
+    const authenticatedApiRequest = useCallback(async (path, options, expectedRole) => {
         const requestWithToken = (token) => requestJson(path, {
             ...options,
             headers: {
@@ -192,7 +192,7 @@ export function AuthProvider({ children }) {
         const storedAuth = readStoredAuth();
 
         if (!storedAuth?.token) {
-            throw new AuthRequestError("Your administrator session is missing.", 401);
+            throw new AuthRequestError("Your authenticated session is missing.", 401);
         }
 
         try {
@@ -210,8 +210,11 @@ export function AuthProvider({ children }) {
             }
             const currentUser = await requestCurrentUser(refreshed.access_token);
 
-            if (currentUser.role !== "admin") {
-                throw new AuthRequestError("Admin access required.", 403);
+            if (currentUser.role !== expectedRole) {
+                throw new AuthRequestError(
+                    `${expectedRole === "admin" ? "Admin" : "Customer"} access required.`,
+                    403,
+                );
             }
 
             storeAuth(refreshed.access_token, currentUser, refreshed.remember_me);
@@ -229,6 +232,15 @@ export function AuthProvider({ children }) {
             throw error;
         }
     }, []);
+
+    const adminApiRequest = useCallback(
+        (path, options = {}) => authenticatedApiRequest(path, options, "admin"),
+        [authenticatedApiRequest],
+    );
+    const customerApiRequest = useCallback(
+        (path, options = {}) => authenticatedApiRequest(path, options, "customer"),
+        [authenticatedApiRequest],
+    );
 
     const loadAdminDashboard = useCallback(
         () => adminApiRequest("/admin/dashboard"),
@@ -329,8 +341,19 @@ export function AuthProvider({ children }) {
         login,
         logout,
         adminApiRequest,
+        customerApiRequest,
         loadAdminDashboard,
-    }), [user, status, authError, clearAuthError, login, logout, adminApiRequest, loadAdminDashboard]);
+    }), [
+        user,
+        status,
+        authError,
+        clearAuthError,
+        login,
+        logout,
+        adminApiRequest,
+        customerApiRequest,
+        loadAdminDashboard,
+    ]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -124,6 +124,130 @@
     gap: 15px;
 }
 
+.admin-status-chart-grid {
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.admin-status-chart {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--dashboard-border);
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(61, 43, 32, 0.025);
+}
+
+.admin-status-chart-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #f0ece8;
+}
+
+.admin-status-chart-heading h2 {
+    margin: 0 0 5px;
+    color: var(--dashboard-ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-status-chart-heading p {
+    color: var(--dashboard-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-status-chart-heading > strong {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f3eee9;
+    color: var(--dashboard-brown);
+    font-size: 12px;
+}
+
+.admin-status-chart-list {
+    margin: 0;
+    min-height: 190px;
+    padding: 17px 4px 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 13px;
+    overflow-x: auto;
+    list-style: none;
+}
+
+.admin-status-chart-column {
+    min-width: 62px;
+    min-height: 160px;
+    display: flex;
+    flex: 1 0 62px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.admin-status-chart-value {
+    color: var(--dashboard-ink);
+    font-size: 11px;
+}
+
+.admin-status-chart-track {
+    width: 26px;
+    height: 118px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 4px 4px 0 0;
+    background: #f0ece8;
+}
+
+.admin-status-chart-track span {
+    width: 100%;
+    min-height: 3px;
+    display: block;
+    border-radius: 4px 4px 0 0;
+    background: var(--dashboard-brown);
+    transition: height 250ms ease;
+}
+
+.admin-status-chart-label {
+    width: 100%;
+    min-height: 27px;
+    display: block;
+    overflow-wrap: anywhere;
+    color: #594b41;
+    font-size: 9px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.admin-status-chart-payments .admin-status-chart-track span {
+    background: #8c82bd;
+}
+
+.admin-status-chart-empty {
+    padding: 28px 0;
+    color: var(--dashboard-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.admin-status-chart-total {
+    margin-top: 16px;
+    color: #9a9088;
+    font-size: 10px;
+}
+
 .admin-metric-card {
     min-height: 145px;
     padding: 17px;
@@ -274,6 +398,10 @@
     .admin-dashboard-content {
         padding-top: 32px;
     }
+
+    .admin-status-chart-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 520px) {
@@ -287,6 +415,10 @@
 
     .admin-overview-grid {
         gap: 10px;
+    }
+
+    .admin-status-chart {
+        padding: 15px;
     }
 
     .admin-metric-card {

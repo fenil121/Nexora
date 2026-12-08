@@ -4,6 +4,7 @@ import "./navbar.css";
 
 const navigationItems = [
     { label: "Dashboard", to: "/admin/dashboard", end: true },
+    { label: "Orders", to: "/admin/orders" },
     { label: "Products", to: "/admin/products" },
     { label: "Categories", to: "/admin/categories/add" },
 ];
