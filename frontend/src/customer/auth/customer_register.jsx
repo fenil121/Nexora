@@ -247,7 +247,7 @@ function CustomerRegister() {
                     </p>
 
                 </div>
-            </div>00
+            </div>
 
         </div>
     );

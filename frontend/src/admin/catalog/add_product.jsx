@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/auth_context";
+import AdminNavbar from "../navbar/navbar";
 import "./add_product.css";
 
 const initialProduct = {
@@ -13,12 +14,17 @@ const initialProduct = {
     stock: "0",
     category_id: "",
     image_url: "",
+    specifications: {},
     is_active: true,
     is_featured: false,
 };
 
 function AddProduct() {
     const navigate = useNavigate();
+    const { productId } = useParams();
+    const isEditing = Boolean(productId);
+    const numericProductId = Number(productId);
+    const isValidProductId = Number.isSafeInteger(numericProductId) && numericProductId > 0;
     const {
         adminApiRequest,
         isLoading,
@@ -29,9 +35,19 @@ function AddProduct() {
     const [categories, setCategories] = useState([]);
     const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
     const [categoriesError, setCategoriesError] = useState("");
+    const [productLoadResult, setProductLoadResult] = useState(null);
     const [formError, setFormError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
+    const [productReloadKey, setProductReloadKey] = useState(0);
+    const productError = isEditing && !isValidProductId
+        ? "Invalid product ID."
+        : productLoadResult?.productId === productId
+            ? productLoadResult.error
+            : "";
+    const isProductLoading = isEditing
+        && isValidProductId
+        && productLoadResult?.productId !== productId;
 
     useEffect(() => {
         if (isLoading) {
@@ -75,6 +91,69 @@ function AddProduct() {
         };
     }, [adminApiRequest, reloadKey, status, user?.role]);
 
+    useEffect(() => {
+        if (!isEditing || status !== "authenticated" || user?.role !== "admin") {
+            return undefined;
+        }
+
+        if (!isValidProductId) {
+            return undefined;
+        }
+
+        let isCurrentRequest = true;
+
+        adminApiRequest("/products/")
+            .then((products) => {
+                const existingProduct = products.find(
+                    (item) => item.id === numericProductId,
+                );
+                if (!existingProduct) {
+                    throw new Error("Product not found.");
+                }
+
+                if (isCurrentRequest) {
+                    setProduct({
+                        name: existingProduct.name ?? "",
+                        description: existingProduct.description ?? "",
+                        brand: existingProduct.brand ?? "",
+                        sku: existingProduct.sku ?? "",
+                        price: String(existingProduct.price ?? ""),
+                        selling_price: String(existingProduct.selling_price ?? ""),
+                        stock: String(existingProduct.stock ?? 0),
+                        category_id: String(existingProduct.category_id ?? ""),
+                        image_url: existingProduct.image_url ?? "",
+                        specifications: existingProduct.specifications ?? {},
+                        is_active: Boolean(existingProduct.is_active),
+                        is_featured: Boolean(existingProduct.is_featured),
+                    });
+                    setProductLoadResult({ productId, error: "" });
+                }
+            })
+            .catch((error) => {
+                if (isCurrentRequest) {
+                    setProductLoadResult({
+                        productId,
+                        error: error instanceof Error
+                            ? error.message
+                            : "Unable to load this product.",
+                    });
+                }
+            });
+
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [
+        adminApiRequest,
+        isEditing,
+        isValidProductId,
+        numericProductId,
+        productId,
+        productReloadKey,
+        status,
+        user?.role,
+    ]);
+
     function handleChange(event) {
         const { checked, name, type, value } = event.target;
         setProduct((current) => ({
@@ -98,24 +177,35 @@ function AddProduct() {
             selling_price: Number(product.selling_price),
             stock: Number(product.stock),
             category_id: Number(product.category_id),
-            specifications: {},
+            specifications: product.specifications ?? {},
         };
 
         try {
-            const createdProduct = await adminApiRequest("/products/add_product", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
+            const savedProduct = await adminApiRequest(
+                isEditing
+                    ? `/products/update_product/${productId}`
+                    : "/products/add_product",
+                {
+                    method: isEditing ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(payload),
                 },
-                body: JSON.stringify(payload),
-            });
+            );
             navigate("/admin/products", {
                 replace: true,
-                state: { success: `${createdProduct.name} was added successfully.` },
+                state: {
+                    success: isEditing
+                        ? `${savedProduct.name} was updated successfully.`
+                        : `${savedProduct.name} was added successfully.`,
+                },
             });
         } catch (error) {
             setFormError(
-                error instanceof Error ? error.message : "Unable to add this product.",
+                error instanceof Error
+                    ? error.message
+                    : `Unable to ${isEditing ? "update" : "add"} this product.`,
             );
         } finally {
             setIsSubmitting(false);
@@ -141,33 +231,46 @@ function AddProduct() {
 
     return (
         <main className="admin-add-product-page">
-            <header className="admin-add-product-topbar">
-                <Link to="/admin/dashboard" className="admin-add-product-brand">
-                    NEXORA<span>.</span>
-                    <small>ADMIN</small>
-                </Link>
-                <nav aria-label="Admin navigation">
-                    <Link to="/admin/dashboard">Dashboard</Link>
-                    <Link to="/admin/products" className="active">Products</Link>
-                    <Link to="/admin/categories/add">Categories</Link>
-                </nav>
-                <span className="admin-add-product-user">{user.name || "Administrator"}</span>
-            </header>
-
+            <AdminNavbar />
             <div className="admin-add-product-content">
                 <div className="admin-add-product-breadcrumb">
                     <Link to="/admin/dashboard">Dashboard</Link>
                     <span aria-hidden="true">/</span>
                     <Link to="/admin/products">Products</Link>
                     <span aria-hidden="true">/</span>
-                    <strong>Add product</strong>
+                    <strong>{isEditing ? "Edit product" : "Add product"}</strong>
                 </div>
 
                 <section className="admin-add-product-heading">
                     <span className="admin-add-product-eyebrow">CATALOG</span>
-                    <h1>Add product</h1>
-                    <p>Enter the product details to add it to your catalog.</p>
+                    <h1>{isEditing ? "Edit product" : "Add product"}</h1>
+                    <p>
+                        {isEditing
+                            ? "Update the product details in your catalog."
+                            : "Enter the product details to add it to your catalog."}
+                    </p>
                 </section>
+
+                {isEditing && isProductLoading && (
+                    <div className="admin-product-load-state" role="status">
+                        Loading product details...
+                    </div>
+                )}
+
+                {productError && (
+                    <div className="admin-add-product-error" role="alert">
+                        <span>{productError}</span>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setProductLoadResult(null);
+                                setProductReloadKey((key) => key + 1);
+                            }}
+                        >
+                            Retry product
+                        </button>
+                    </div>
+                )}
 
                 {categoriesError && (
                     <div className="admin-add-product-error" role="alert">
@@ -191,7 +294,8 @@ function AddProduct() {
                     </div>
                 )}
 
-                <form className="admin-add-product-form" onSubmit={handleSubmit}>
+                {(!isEditing || (!isProductLoading && !productError)) && (
+                    <form className="admin-add-product-form" onSubmit={handleSubmit}>
                     <section className="admin-product-form-section">
                         <header>
                             <h2>Basic information</h2>
@@ -224,11 +328,18 @@ function AddProduct() {
                                     <option value="">
                                         {isCategoriesLoading ? "Loading categories..." : "Select a category"}
                                     </option>
-                                    {categories.map((category) => (
-                                        <option key={category.id} value={category.id}>
-                                            {category.name}
-                                        </option>
-                                    ))}
+                                    {categories.map((category) => {
+                                        const parentCategory = categories.find(
+                                            (item) => item.id === category.parent_id,
+                                        );
+                                        return (
+                                            <option key={category.id} value={category.id}>
+                                                {parentCategory
+                                                    ? `${parentCategory.name} / ${category.name}`
+                                                    : category.name}
+                                            </option>
+                                        );
+                                    })}
                                 </select>
                             </label>
 
@@ -370,24 +481,29 @@ function AddProduct() {
                         </p>
                     )}
 
-                    <div className="admin-add-product-actions">
-                        <Link to="/admin/products" className="admin-product-cancel">
-                            Cancel
-                        </Link>
-                        <button
-                            type="submit"
-                            className="admin-product-submit"
-                            disabled={
-                                isSubmitting
-                                || isCategoriesLoading
-                                || Boolean(categoriesError)
-                                || categories.length === 0
-                            }
-                        >
-                            {isSubmitting ? "Adding product..." : "Add product"}
-                        </button>
-                    </div>
-                </form>
+                        <div className="admin-add-product-actions">
+                            <Link to="/admin/products" className="admin-product-cancel">
+                                Cancel
+                            </Link>
+                            <button
+                                type="submit"
+                                className="admin-product-submit"
+                                disabled={
+                                    isSubmitting
+                                    || isProductLoading
+                                    || Boolean(productError)
+                                    || isCategoriesLoading
+                                    || Boolean(categoriesError)
+                                    || categories.length === 0
+                                }
+                            >
+                                {isSubmitting
+                                    ? isEditing ? "Saving changes..." : "Adding product..."
+                                    : isEditing ? "Save changes" : "Add product"}
+                            </button>
+                        </div>
+                    </form>
+                )}
             </div>
         </main>
     );

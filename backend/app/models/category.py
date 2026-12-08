@@ -31,6 +31,11 @@ class Category(Base):
         index=True
     )
 
+    image_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True
+    )
+
     # Parent category ID; NULL means main category
     parent_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.id", ondelete="CASCADE"),

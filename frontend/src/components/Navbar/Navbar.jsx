@@ -1,22 +1,48 @@
 
 import "./Navbar.css";
-import { Link } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../../context/auth_context";
+import { getCategoryDestination } from "../../customer/storefront/catalog_utils";
 
-function Navbar() {
+function Navbar({ categories = [] }) {
     const { isLoading, user } = useAuth();
+    const mainCategories = categories.filter((category) => category.parent_id === null);
 
-    // Close dropdown after selecting a category
-    function closeCategoryMenu(event) {
-        event.currentTarget.closest("details").open = false;
-    }
+    const location = useLocation();
+    const [categoryOpen, setCategoryOpen] = useState(false);
+    const categoryRef = useRef(null);
 
-    // Close dropdown when focus moves outside
-    function closeMenuOnBlur(event) {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-            event.currentTarget.open = false;
+    // Close dropdown when route changes
+    useEffect(() => {
+        setCategoryOpen(false);
+    }, [location.pathname, location.search]);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        function handleOutsideClick(event) {
+            if (
+                categoryRef.current &&
+                !categoryRef.current.contains(event.target)
+            ) {
+                setCategoryOpen(false);
+            }
         }
-    }
+
+        document.addEventListener("mousedown", handleOutsideClick);
+
+        return () => {
+            document.removeEventListener("mousedown", handleOutsideClick);
+        };
+    }, []);
+
+    // Categories active state
+    const isCategoryActive =
+        location.pathname.startsWith("/categories") ||
+        (
+            location.pathname === "/products" &&
+            new URLSearchParams(location.search).has("category")
+        );
 
     return (
         <header className="navbar-wrapper">
@@ -30,69 +56,111 @@ function Navbar() {
                 {/* Navigation Links */}
                 <div className="navbar-links">
 
-                    <Link to="/" className="nav-link active">
+                    <NavLink
+                        to="/"
+                        end
+                        className={({ isActive }) =>
+                            `nav-link ${isActive ? "active" : ""}`
+                        }
+                    >
                         Home
-                    </Link>
+                    </NavLink>
 
-                    <Link to="/products" className="nav-link">
+                    <NavLink
+                        to="/products"
+                        end
+                        className={({ isActive }) =>
+                            `nav-link ${isActive ? "active" : ""}`
+                        }
+                    >
                         Products
-                    </Link>
+                    </NavLink>
 
                     {/* Categories Dropdown */}
-                    <details
-                        className="navbar-dropdown"
-                        onMouseEnter={(event) => {
-                            event.currentTarget.open = true;
-                        }}
-                        onMouseLeave={(event) => {
-                            event.currentTarget.open = false;
-                        }}
-                        onBlur={closeMenuOnBlur}
+                    <div
+                        className={`navbar-dropdown ${
+                            categoryOpen ? "dropdown-open" : ""
+                        }`}
+                        ref={categoryRef}
+                        onMouseEnter={() => setCategoryOpen(true)}
+                        onMouseLeave={() => setCategoryOpen(false)}
                     >
-                        <summary
-                            className="navbar-dropdown-trigger"
-                            onClick={(event) => {
-                                event.preventDefault();
-                                event.currentTarget.parentElement.open = true;
-                            }}
+                        <button
+                            type="button"
+                            className={`navbar-dropdown-trigger ${
+                                isCategoryActive ? "active" : ""
+                            }`}
+                            aria-expanded={categoryOpen}
+                            onClick={() =>
+                                setCategoryOpen((previous) => !previous)
+                            }
                         >
                             Categories
                             <span className="dropdown-arrow"></span>
-                        </summary>
+                        </button>
 
                         <div className="navbar-dropdown-menu">
 
-                            <a
-                                href="#category-fashion"
-                                onClick={closeCategoryMenu}
+                            <Link
+                                className="navbar-category-all"
+                                to="/categories"
+                                onClick={() => setCategoryOpen(false)}
                             >
-                                Fashion
-                            </a>
+                                View all categories
+                            </Link>
 
-                            <a
-                                href="#category-electronics"
-                                onClick={closeCategoryMenu}
-                            >
-                                Electronics
-                            </a>
+                            {mainCategories.map((category) => {
+                                const subcategories = categories.filter(
+                                    (item) => item.parent_id === category.id,
+                                );
 
-                            <a
-                                href="#category-accessories"
-                                onClick={closeCategoryMenu}
-                            >
-                                Accessories
-                            </a>
+                                return (
+                                    <div className="navbar-category-group" key={category.id}>
+                                        <Link
+                                            className="navbar-category-parent"
+                                            to={getCategoryDestination(category, categories)}
+                                            onClick={() => setCategoryOpen(false)}
+                                        >
+                                            {category.name}
+                                        </Link>
+                                        {subcategories.length > 0 && (
+                                            <div className="navbar-subcategory-list">
+                                                {subcategories.map((subcategory) => (
+                                                    <Link
+                                                        className="navbar-subcategory-link"
+                                                        key={subcategory.id}
+                                                        to={getCategoryDestination(subcategory, categories)}
+                                                        onClick={() => setCategoryOpen(false)}
+                                                    >
+                                                        {subcategory.name}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
 
                         </div>
-                    </details>
+                    </div>
 
-                    <Link to="/about" className="nav-link">
+                    <NavLink
+                        to="/about"
+                        className={({ isActive }) =>
+                            `nav-link ${isActive ? "active" : ""}`
+                        }
+                    >
                         About Us
-                    </Link>
+                    </NavLink>
 
-                    <Link to="/contactus" className="nav-link">
+                    <NavLink
+                        to="/contactus"
+                        className={({ isActive }) =>
+                            `nav-link ${isActive ? "active" : ""}`
+                        }
+                    >
                         Contact
-                    </Link>
+                    </NavLink>
 
                 </div>
 

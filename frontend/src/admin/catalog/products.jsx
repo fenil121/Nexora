@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/auth_context";
+import AdminNavbar from "../navbar/navbar";
 import "./products.css";
 
 function formatPrice(value) {
@@ -24,8 +25,11 @@ function AdminProducts() {
     const [categories, setCategories] = useState([]);
     const [search, setSearch] = useState("");
     const [productsError, setProductsError] = useState("");
+    const [productsActionError, setProductsActionError] = useState("");
+    const [productsActionMessage, setProductsActionMessage] = useState("");
     const [isProductsLoading, setIsProductsLoading] = useState(true);
     const [reloadKey, setReloadKey] = useState(0);
+    const [deletingProductId, setDeletingProductId] = useState(null);
 
     useEffect(() => {
         if (isLoading) {
@@ -75,10 +79,16 @@ function AdminProducts() {
         };
     }, [adminApiRequest, reloadKey, status, user?.role]);
 
-    const categoryNames = useMemo(
-        () => new Map(categories.map((category) => [category.id, category.name])),
-        [categories],
-    );
+    const categoryNames = useMemo(() => {
+        const namesById = new Map(categories.map((category) => [category.id, category.name]));
+        return new Map(categories.map((category) => {
+            const parentName = namesById.get(category.parent_id);
+            return [
+                category.id,
+                parentName ? `${parentName} / ${category.name}` : category.name,
+            ];
+        }));
+    }, [categories]);
     const filteredProducts = useMemo(() => {
         const query = search.trim().toLowerCase();
         if (!query) {
@@ -92,6 +102,35 @@ function AdminProducts() {
             categoryNames.get(product.category_id),
         ].some((value) => value?.toLowerCase().includes(query)));
     }, [categoryNames, products, search]);
+
+    async function handleDeleteProduct(product) {
+        const confirmed = window.confirm(
+            `Delete "${product.name}"? This action cannot be undone.`,
+        );
+        if (!confirmed) {
+            return;
+        }
+
+        setDeletingProductId(product.id);
+        setProductsActionError("");
+        setProductsActionMessage("");
+
+        try {
+            await adminApiRequest(`/products/delete_product/${product.id}`, {
+                method: "DELETE",
+            });
+            setProducts((currentProducts) => (
+                currentProducts.filter((currentProduct) => currentProduct.id !== product.id)
+            ));
+            setProductsActionMessage(`${product.name} was deleted.`);
+        } catch (error) {
+            setProductsActionError(
+                error instanceof Error ? error.message : "Unable to delete this product.",
+            );
+        } finally {
+            setDeletingProductId(null);
+        }
+    }
 
     if (isLoading || (status === "authenticated" && user?.role !== "admin")) {
         return (
@@ -113,21 +152,7 @@ function AdminProducts() {
 
     return (
         <main className="admin-products-page">
-            <header className="admin-products-topbar">
-                <Link to="/admin/dashboard" className="admin-products-brand">
-                    NEXORA<span>.</span>
-                    <small>ADMIN</small>
-                </Link>
-                <nav aria-label="Admin navigation">
-                    <Link to="/admin/dashboard">Dashboard</Link>
-                    <Link to="/admin/products" className="active">Products</Link>
-                    <Link to="/admin/categories/add">Categories</Link>
-                </nav>
-                <span className="admin-products-user">
-                    {user.name || "Administrator"}
-                </span>
-            </header>
-
+            <AdminNavbar />
             <div className="admin-products-content">
                 <div className="admin-products-breadcrumb">
                     <Link to="/admin/dashboard">Dashboard</Link>
@@ -149,6 +174,16 @@ function AdminProducts() {
                 {location.state?.success && (
                     <p className="admin-products-success" role="status">
                         {location.state.success}
+                    </p>
+                )}
+                {productsActionMessage && (
+                    <p className="admin-products-success" role="status">
+                        {productsActionMessage}
+                    </p>
+                )}
+                {productsActionError && (
+                    <p className="admin-products-action-error" role="alert">
+                        {productsActionError}
                     </p>
                 )}
 
@@ -217,6 +252,7 @@ function AdminProducts() {
                                         <th>Price</th>
                                         <th>Stock</th>
                                         <th>Status</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -251,6 +287,26 @@ function AdminProducts() {
                                                 <span className={`admin-product-status ${product.is_active ? "is-active" : "is-inactive"}`}>
                                                     {product.is_active ? "Active" : "Inactive"}
                                                 </span>
+                                            </td>
+                                            <td>
+                                                <div className="admin-product-actions">
+                                                    <Link
+                                                        to={`/admin/products/${product.id}/edit`}
+                                                        className="admin-product-edit"
+                                                        aria-label={`Edit ${product.name}`}
+                                                    >
+                                                        Edit
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        className="admin-product-delete"
+                                                        aria-label={`Delete ${product.name}`}
+                                                        disabled={deletingProductId !== null}
+                                                        onClick={() => handleDeleteProduct(product)}
+                                                    >
+                                                        {deletingProductId === product.id ? "Deleting..." : "Delete"}
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}

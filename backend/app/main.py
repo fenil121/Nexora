@@ -27,6 +27,3 @@ app.include_router(categories.router)
 app.include_router(categories.router)
 
 
-@app.get("/")
-def home():
-    return {"message": "Welcome to Nexora"}

@@ -12,10 +12,10 @@
     flex-basis: 100svh;
     display: grid;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    background: #F7F4F1;
+    background: #FAF9F7;
     color: var(--login-ink);
     color-scheme: light;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: inherit;
     text-align: left;
     overflow: hidden;
 }
@@ -25,8 +25,8 @@
     min-height: 0;
     height: 100%;
     padding: clamp(32px, 5vw, 76px);
-    background: linear-gradient(145deg, #493324 0%, #38251B 100%);
-    color: #FFFFFF;
+    background: #E6E6FA;
+    color: #493324;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -40,7 +40,7 @@
     content: "";
     position: absolute;
     z-index: -1;
-    border: 1px solid rgba(245, 238, 231, 0.13);
+    border: 1px solid rgba(73, 51, 36, 0.12);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -63,7 +63,7 @@
     position: relative;
     z-index: 1;
     align-self: flex-start;
-    color: #FFFFFF;
+    color: #493324;
     font-size: 29px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -71,7 +71,7 @@
 }
 
 .customer-login-logo span {
-    color: #E5C5A8;
+    color: #6F4E37;
 }
 
 .customer-brand-content {
@@ -83,7 +83,7 @@
 }
 
 .customer-brand-tag {
-    color: #E5C5A8;
+    color: #6F4E37;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -91,14 +91,14 @@
 
 .customer-brand-content h1 {
     margin: 24px 0 20px;
-    color: #FFFFFF;
+    color: #493324;
     font-size: clamp(40px, 4.5vw, 66px);
     line-height: 1.1;
     letter-spacing: -2px;
 }
 
 .customer-brand-content h1 span {
-    color: #E5C5A8;
+    color: #6F4E37;
     font-family: Georgia, serif;
     font-style: italic;
     font-weight: 400;
@@ -106,7 +106,7 @@
 
 .customer-brand-content p {
     max-width: 410px;
-    color: #E4D8CF;
+    color: #6D625B;
     font-size: 15px;
     line-height: 1.8;
 }
@@ -117,7 +117,7 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    color: #D7C8BD;
+    color: #766D66;
     font-size: 10px;
     letter-spacing: 1px;
 }
@@ -130,7 +130,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #F7F4F1;
+    background: #FAF9F7;
 }
 
 .customer-login-form-container {
@@ -138,9 +138,10 @@
     max-width: 470px;
     padding: clamp(30px, 4vw, 52px);
     background: #FFFFFF;
-    border: 1px solid rgba(61, 43, 32, 0.06);
-    border-radius: 18px;
-    box-shadow: 0 24px 70px rgba(61, 43, 32, 0.08);
+    border: 0;
+    border-top: 2px solid #6F4E37;
+    border-radius: 0;
+    box-shadow: 0 18px 55px rgba(61, 43, 32, 0.07);
 }
 
 .customer-form-heading {
@@ -191,7 +192,7 @@
     min-height: 52px;
     padding: 0 15px;
     border: 1px solid var(--login-border);
-    border-radius: 8px;
+    border-radius: 0;
     outline: none;
     color: var(--login-ink);
     background: #FFFFFF;
@@ -258,7 +259,7 @@
     gap: 12px;
     background: var(--login-brown);
     border: 1px solid var(--login-brown);
-    border-radius: 8px;
+    border-radius: 0;
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 700;
@@ -269,6 +270,7 @@
 .customer-login-button:hover {
     background: #493324;
     border-color: #493324;
+    transform: translateY(-2px);
 }
 
 .customer-login-button:active {

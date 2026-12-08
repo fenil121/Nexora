@@ -1,67 +1,26 @@
 
+import { Link } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
+import {
+    formatPrice,
+    getCategoryDestination,
+    getCategoryImage,
+    getCategoryLabel,
+} from "../storefront/catalog_utils";
+import { useCatalogData } from "../storefront/use_catalog_data";
 import "./landing.css";
 
-const categories = [
-    {
-        number: "01",
-        name: "Fashion",
-        description: "Discover styles that define you.",
-        image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700"
-    },
-    {
-        number: "02",
-        name: "Electronics",
-        description: "Upgrade your everyday technology.",
-        image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=700"
-    },
-    {
-        number: "03",
-        name: "Accessories",
-        description: "The details make the difference.",
-        image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=700"
-    }
-];
-
-const products = [
-    {
-        name: "Classic Everyday Watch",
-        category: "Accessories",
-        price: "₹2,499",
-        oldPrice: "₹3,299",
-        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700",
-        label: "BESTSELLER"
-    },
-    {
-        name: "Premium Headphones",
-        category: "Electronics",
-        price: "₹3,999",
-        oldPrice: "₹4,999",
-        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700",
-        label: "POPULAR"
-    },
-    {
-        name: "Modern Everyday Bag",
-        category: "Fashion",
-        price: "₹1,899",
-        oldPrice: "₹2,499",
-        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700",
-        label: "NEW"
-    },
-    {
-        name: "Minimal Sunglasses",
-        category: "Accessories",
-        price: "₹1,299",
-        oldPrice: "₹1,799",
-        image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700",
-        label: "TRENDING"
-    }
-];
-
 function Landing() {
+    const { categories, error, isLoading, products, retry } = useCatalogData();
+    const mainCategories = categories.filter((category) => category.parent_id === null);
+    const featuredProducts = [
+        ...products.filter((product) => product.is_featured),
+        ...products.filter((product) => !product.is_featured),
+    ].slice(0, 4);
+
     return (
         <div className="landing-page">
-            <Navbar />
+            <Navbar categories={categories} />
 
             <main>
                 {/* HERO SECTION */}
@@ -86,9 +45,9 @@ function Landing() {
                             </p>
 
                             <div className="hero-actions">
-                                <a href="/products" className="hero-primary-btn">
+                                <Link to="/products" className="hero-primary-btn">
                                     Explore Collection <span>↗</span>
-                                </a>
+                                </Link>
 
                                 <a href="#categories" className="hero-secondary-btn">
                                     Discover Categories
@@ -113,7 +72,7 @@ function Landing() {
                             <div className="hero-image-label">
                                 <span className="label-small">CURATED FOR YOU</span>
                                 <strong>Find your next favourite.</strong>
-                                <a href="/products">Shop the collection ↗</a>
+                                <Link to="/products">Shop the collection ↗</Link>
                             </div>
 
                             <div className="hero-floating-number">
@@ -158,6 +117,13 @@ function Landing() {
                     </div>
                 </section>
 
+                {error && (
+                    <div className="landing-catalog-error" role="alert">
+                        <p>{error}</p>
+                        <button type="button" onClick={retry}>Try again</button>
+                    </div>
+                )}
+
                 {/* CATEGORIES */}
                 <section className="categories-section" id="categories">
                     <div className="section-top">
@@ -167,33 +133,46 @@ function Landing() {
                             <p>Good finds for every part of your everyday life.</p>
                         </div>
 
-                        <a href="/categories" className="section-link">
+                        <Link to="/categories" className="section-link">
                             View all categories ↗
-                        </a>
+                        </Link>
                     </div>
 
-                    <div className="category-grid">
-                        {categories.map((category) => (
-                            <a
-                                id={`category-${category.name.toLowerCase()}`}
-                                href="#products"
-                                className="category-card"
-                                key={category.number}
-                            >
-                                <img src={category.image} alt={category.name} />
-
-                                <div className="category-overlay"></div>
-
-                                <div className="category-content">
-                                    <span>{category.number} / CATEGORY</span>
-                                    <h3>{category.name}</h3>
-                                    <p>{category.description}</p>
-                                </div>
-
-                                <div className="category-arrow">↗</div>
-                            </a>
-                        ))}
-                    </div>
+                    {isLoading ? (
+                        <p className="landing-catalog-state" role="status">Loading categories...</p>
+                    ) : mainCategories.length ? (
+                        <div className="category-grid">
+                            {mainCategories.map((category, index) => {
+                                const subcategories = categories.filter(
+                                    (item) => item.parent_id === category.id,
+                                );
+                                return (
+                                    <div className="landing-category-group" key={category.id}>
+                                        <Link
+                                            id={`category-${category.slug}`}
+                                            to={getCategoryDestination(category, categories)}
+                                            className="category-card"
+                                        >
+                                            <img src={getCategoryImage(category)} alt="" loading="lazy" />
+                                            <div className="category-overlay" />
+                                            <div className="category-content">
+                                                <span>{String(index + 1).padStart(2, "0")} / CATEGORY</span>
+                                                <h3>{category.name}</h3>
+                                                <p>
+                                                    {subcategories.length
+                                                        ? `${subcategories.length} subcategor${subcategories.length === 1 ? "y" : "ies"}`
+                                                        : "Discover this collection."}
+                                                </p>
+                                            </div>
+                                            <div className="category-arrow">↗</div>
+                                        </Link>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <p className="landing-catalog-state">No categories available yet.</p>
+                    )}
                 </section>
 
                 {/* FEATURED PRODUCTS */}
@@ -205,41 +184,58 @@ function Landing() {
                             <p>Some of our picks to make your day better.</p>
                         </div>
 
-                        <a href="/products" className="section-link">
+                        <Link to="/products" className="section-link">
                             Explore all products ↗
-                        </a>
+                        </Link>
                     </div>
 
-                    <div className="products-grid">
-                        {products.map((product) => (
-                            <article className="product-card" key={product.name}>
-                                <div className="product-image-wrap">
-                                    <img src={product.image} alt={product.name} />
-
-                                    <span className="product-label">
-                                        {product.label}
-                                    </span>
-
-                                    <a href="/products" className="product-view-btn">
-                                        View Product ↗
-                                    </a>
-                                </div>
-
-                                <div className="product-info">
-                                    <span className="product-category">
-                                        {product.category}
-                                    </span>
-
-                                    <h3>{product.name}</h3>
-
-                                    <div className="product-pricing">
-                                        <strong>{product.price}</strong>
-                                        <del>{product.oldPrice}</del>
-                                    </div>
-                                </div>
-                            </article>
-                        ))}
-                    </div>
+                    {isLoading ? (
+                        <p className="landing-catalog-state" role="status">Loading products...</p>
+                    ) : featuredProducts.length ? (
+                        <div className="products-grid">
+                            {featuredProducts.map((product) => {
+                                const category = categories.find(
+                                    (item) => item.id === product.category_id,
+                                );
+                                return (
+                                    <article className="product-card" key={product.id}>
+                                        <div className="product-image-wrap">
+                                            {product.image_url ? (
+                                                <img src={product.image_url} alt={product.name} loading="lazy" />
+                                            ) : (
+                                                <div className="landing-product-placeholder">NEXORA</div>
+                                            )}
+                                            <span className="product-label">
+                                                {product.is_featured ? "FEATURED" : "IN STORE"}
+                                            </span>
+                                            <Link
+                                                to={`/products?category=${product.category_id}`}
+                                                className="product-view-btn"
+                                            >
+                                                Explore collection ↗
+                                            </Link>
+                                        </div>
+                                        <div className="product-info">
+                                            <span className="product-category">
+                                                {category
+                                                    ? getCategoryLabel(category, categories)
+                                                    : "Nexora"}
+                                            </span>
+                                            <h3>{product.name}</h3>
+                                            <div className="product-pricing">
+                                                <strong>{formatPrice(product.selling_price)}</strong>
+                                                {Number(product.price) > Number(product.selling_price) && (
+                                                    <del>{formatPrice(product.price)}</del>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <p className="landing-catalog-state">No products available yet.</p>
+                    )}
                 </section>
 
                 {/* BRAND MESSAGE */}
@@ -266,9 +262,9 @@ function Landing() {
                             all in one place.
                         </p>
 
-                        <a href="/products" className="brand-button">
+                        <Link to="/products" className="brand-button">
                             Discover Nexora <span>↗</span>
-                        </a>
+                        </Link>
                     </div>
                 </section>
 
@@ -307,8 +303,8 @@ function Landing() {
                     <div className="footer-column">
                         <h4>Explore</h4>
                         <a href="/">Home</a>
-                        <a href="/products">Shop</a>
-                        <a href="/categories">Categories</a>
+                        <Link to="/products">Shop</Link>
+                        <Link to="/categories">Categories</Link>
                     </div>
 
                     <div className="footer-column">
