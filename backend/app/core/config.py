@@ -9,6 +9,13 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 90
     FRONTEND_URL: str = "http://localhost:5173"
 
+    EMAIL_HOST: str = "smtp.gmail.com"
+    EMAIL_PORT: int = 587
+    EMAIL_USERNAME: str
+    EMAIL_PASSWORD: str
+    EMAIL_FROM: str
+
+
     model_config = SettingsConfigDict(env_file=".env")
 
 

@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-
+from fastapi import Query
 from app.db.database import get_db
 from app.models.product import Product
 from app.models.category import Category
@@ -169,3 +169,6 @@ def delete_product(
     return {
         "message": "Product deleted successfully."
     }
+
+
+

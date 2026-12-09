@@ -37,3 +37,21 @@ class UserOut(BaseModel):
     email: EmailStr
     phone_number: str | None
     role: str
+
+
+
+from pydantic import BaseModel, Field, field_validator
+
+
+class UserProfileUpdate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value):
+        value = value.strip()
+
+        if not value:
+            raise ValueError("Name cannot be empty")
+
+        return value

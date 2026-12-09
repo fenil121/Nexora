@@ -1,10 +1,16 @@
+
 import { useEffect, useState } from "react";
 import {
     getStorefrontCategories,
-    getStorefrontProducts,
+    getStorefrontProductsByPrice,
+    getStorefrontProductsBySort,
 } from "../../services/storefront_service";
 
-export function useCatalogData() {
+export function useCatalogData(
+    minPrice = "",
+    maxPrice = "",
+    sortBy = "featured"
+) {
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -14,7 +20,19 @@ export function useCatalogData() {
     useEffect(() => {
         let isCurrentRequest = true;
 
-        Promise.all([getStorefrontProducts(), getStorefrontCategories()])
+        const productRequest = sortBy && sortBy !== "featured"
+            ? getStorefrontProductsBySort(sortBy)
+            : getStorefrontProductsByPrice({
+                minPrice,
+                maxPrice,
+                page: 1,
+                limit: 20,
+            });
+
+        Promise.all([
+            productRequest,
+            getStorefrontCategories(),
+        ])
             .then(([productResults, categoryResults]) => {
                 if (isCurrentRequest) {
                     setProducts(productResults);
@@ -27,7 +45,7 @@ export function useCatalogData() {
                     setError(
                         requestError instanceof Error
                             ? requestError.message
-                            : "Unable to load the store catalog.",
+                            : "Unable to load the store catalog."
                     );
                 }
             })
@@ -40,7 +58,7 @@ export function useCatalogData() {
         return () => {
             isCurrentRequest = false;
         };
-    }, [reloadKey]);
+    }, [minPrice, maxPrice, sortBy, reloadKey]);
 
     function retry() {
         setError("");
@@ -48,5 +66,11 @@ export function useCatalogData() {
         setReloadKey((key) => key + 1);
     }
 
-    return { categories, error, isLoading, products, retry };
+    return {
+        categories,
+        error,
+        isLoading,
+        products,
+        retry,
+    };
 }

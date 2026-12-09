@@ -1,3 +1,4 @@
+
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 async function requestJson(path) {
@@ -35,4 +36,36 @@ export function getStorefrontProducts() {
 
 export function getStorefrontCategories() {
     return requestJson("/categories/");
+}
+
+// Price range filter API
+export function getStorefrontProductsByPrice({
+    minPrice,
+    maxPrice,
+    page = 1,
+    limit = 20,
+}) {
+    const params = new URLSearchParams();
+
+    if (minPrice !== "") {
+        params.append("min_price", minPrice);
+    }
+
+    if (maxPrice !== "") {
+        params.append("max_price", maxPrice);
+    }
+
+    params.append("page", page);
+    params.append("limit", limit);
+
+    return requestJson(`/filter/price_range?${params.toString()}`);
+}
+
+// Product sorting API
+export function getStorefrontProductsBySort(sortBy) {
+    const params = new URLSearchParams();
+
+    params.append("sort_by", sortBy);
+
+    return requestJson(`/filter/sort?${params.toString()}`);
 }

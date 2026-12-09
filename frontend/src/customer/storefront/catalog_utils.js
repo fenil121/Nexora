@@ -1,4 +1,8 @@
 export function formatPrice(value) {
+    if (value === null || value === undefined || String(value).trim() === "") {
+        return "—";
+    }
+
     const price = Number(value);
     if (!Number.isFinite(price)) {
         return "—";
@@ -12,11 +16,16 @@ export function formatPrice(value) {
 }
 
 export function getCategoryLabel(category, categories) {
+    if (!category) {
+        return "";
+    }
+
+    categories = Array.isArray(categories) ? categories : [];
     const path = [category.name];
     const visited = new Set([category.id]);
     let current = category;
 
-    while (current.parent_id !== null) {
+    while (current.parent_id != null) {
         const parent = categories.find((item) => item.id === current.parent_id);
         if (!parent || visited.has(parent.id)) {
             break;
@@ -31,6 +40,11 @@ export function getCategoryLabel(category, categories) {
 }
 
 export function getCategoryDestination(category, categories) {
+    if (!category) {
+        return "/categories";
+    }
+
+    categories = Array.isArray(categories) ? categories : [];
     const hasSubcategories = categories.some(
         (item) => item.parent_id === category.id,
     );
@@ -42,10 +56,18 @@ export function getCategoryDestination(category, categories) {
 
 export function getCategoryImage(category) {
     const images = {
-        fashion: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700",
-        electronics: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=700",
-        accessories: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=700",
+        fashion:
+            "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000",
     };
 
-    return category.image_url || images[category.slug] || images.fashion;
+    if (!category) {
+        return images.fashion;
+    }
+
+    const imageUrl = typeof category.image_url === "string"
+        ? category.image_url.trim()
+        : "";
+
+    return imageUrl || images[category.slug] || images.fashion;
 }
+

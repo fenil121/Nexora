@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from sqlalchemy.orm import Session
 
-from app.schemas.user import UserLogin, UserOut, UserRegister
+from app.schemas.user import UserLogin, UserOut, UserRegister, UserProfileUpdate 
 
 from app.models.user import User
 from app.models.refresh_session import RefreshSession
@@ -247,3 +247,24 @@ def get_me(current_user: User = Depends(get_current_user)):
         "email": current_user.email,
         "role" :current_user.role
     }   
+
+
+
+# ---------------- EDIT PROFILE API ----------------
+
+@router.put("/profile")
+def update_profile(
+    data: UserProfileUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Update logged-in user's name
+    current_user.name = data.name
+
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "message": "Profile updated successfully",
+        "user": UserOut.model_validate(current_user),
+    }

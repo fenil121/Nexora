@@ -166,7 +166,7 @@ function AdminProducts() {
                         <h1>Products</h1>
                         <p>Manage your store’s product catalog.</p>
                     </div>
-                    <Link to="/admin/products/add" className="admin-products-primary">
+                    <Link to="/products/add_product" className="admin-products-primary">
                         <span aria-hidden="true">+</span> Add product
                     </Link>
                 </section>

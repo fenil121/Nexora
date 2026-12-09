@@ -117,7 +117,7 @@ def place_order(
 
             subtotal += product.selling_price * quantity
 
-        shipping_charge = Decimal("0.00")
+        shipping_charge = Decimal("50.00")
         discount = Decimal("0.00")
 
         total_amount = subtotal + shipping_charge - discount

@@ -1,0 +1,49 @@
+venv
+*.env
+
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# FastAPI / coverage
+.coverage
+htmlcov/
+
+# Alembic
+# Keep migration files tracked
+
+# Node modules
+node_modules/
+
+# Build files
+dist/
+build/
+
+# Vite
+.vite/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
@@ -9,28 +10,32 @@ import { useCatalogData } from "./use_catalog_data";
 import "./catalog.css";
 
 function StoreProducts() {
-    const { categories, error, isLoading, products, retry } = useCatalogData();
     const [search, setSearch] = useState("");
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
-    const [sortBy, setSortBy] = useState("");
+    const [sortBy, setSortBy] = useState("featured");
+
+    // Price filter and sorting backend thi fetch thase
+    const { categories, error, isLoading, products, retry } =
+        useCatalogData(minPrice, maxPrice, sortBy);
+
     const [searchParams, setSearchParams] = useSearchParams();
     const categoryId = Number(searchParams.get("category"));
     const selectedCategory = categories.find((category) => category.id === categoryId);
+
     const filteredProducts = useMemo(() => {
         const query = search.trim().toLowerCase();
         const category = categories.find((item) => item.id === categoryId);
         const categoryIds = category ? [category.id] : null;
 
-        const matchingProducts = products.filter((product) => {
+        return products.filter((product) => {
             const matchesCategory = !categoryIds
                 || categoryIds.includes(product.category_id);
-            const price = Number(product.selling_price);
-            const matchesMinPrice = !minPrice || price >= Number(minPrice);
-            const matchesMaxPrice = !maxPrice || price <= Number(maxPrice);
+
             const categoryName = categories.find(
                 (category) => category.id === product.category_id,
             );
+
             const matchesSearch = !query || [
                 product.name,
                 product.brand,
@@ -38,22 +43,9 @@ function StoreProducts() {
                 categoryName ? getCategoryLabel(categoryName, categories) : "",
             ].some((value) => value?.toLowerCase().includes(query));
 
-            return matchesCategory && matchesSearch && matchesMinPrice && matchesMaxPrice;
+            return matchesCategory && matchesSearch;
         });
-
-        return matchingProducts.sort((left, right) => {
-            if (sortBy === "price-low-high") {
-                return Number(left.selling_price) - Number(right.selling_price);
-            }
-            if (sortBy === "price-high-low") {
-                return Number(right.selling_price) - Number(left.selling_price);
-            }
-            if (sortBy === "name") {
-                return left.name.localeCompare(right.name);
-            }
-            return 0;
-        });
-    }, [categories, categoryId, maxPrice, minPrice, products, search, sortBy]);
+    }, [categories, categoryId, products, search]);
 
     function handleCategoryChange(event) {
         const value = event.target.value;
@@ -99,6 +91,7 @@ function StoreProducts() {
                             ))}
                         </select>
                     </label>
+
                     <label className="storefront-catalog-search">
                         <span>Search products</span>
                         <input
@@ -108,6 +101,7 @@ function StoreProducts() {
                             placeholder="Product name, brand or SKU"
                         />
                     </label>
+
                     <fieldset className="storefront-price-range">
                         <legend>Price range</legend>
                         <input
@@ -127,10 +121,11 @@ function StoreProducts() {
                             aria-label="Maximum price"
                         />
                     </fieldset>
+
                     <label className="storefront-catalog-filter storefront-sort-filter">
                         <span>Sort by</span>
                         <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-                            <option value="">Featured</option>
+                            <option value="featured">Featured</option>
                             <option value="price-low-high">Price: low to high</option>
                             <option value="price-high-low">Price: high to low</option>
                             <option value="name">Name</option>
