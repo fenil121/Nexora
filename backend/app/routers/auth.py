@@ -1,27 +1,45 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, HTTPException, Depends, Request, Response
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
 from sqlalchemy.orm import Session
 
-from app.schemas.user import UserLogin, UserOut, UserRegister, UserProfileUpdate 
-
+from app.schemas.user import (
+    ForgotPasswordRequest,
+    PasswordReset,
+    PasswordResetOTPVerify,
+    UserLogin,
+    UserOut,
+    UserProfileUpdate,
+    UserRegister,
+)
 from app.models.user import User
 from app.models.refresh_session import RefreshSession
+from app.models.password_reset_otp import PasswordResetOTP
 from app.db.database import get_db
-
-from app.core.security import hash_password,verify_password
+from app.core.security import hash_password, verify_password
 from app.core.security import (
     create_access_token,
     create_refresh_token,
     hash_refresh_token,
 )
 from app.core.config import settings
-
 from app.core.dependencies import get_current_user
+from app.services.email_service import send_email
 
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 REFRESH_COOKIE_NAME = "nexora_refresh_token"
+
+
 
 
 def _cookie_is_secure() -> bool:
@@ -245,8 +263,9 @@ def get_me(current_user: User = Depends(get_current_user)):
         "id": current_user.id,
         "name": current_user.name,
         "email": current_user.email,
-        "role" :current_user.role
-    }   
+        "phone_number": current_user.phone_number,
+        "role": current_user.role,
+    }
 
 
 
@@ -258,8 +277,9 @@ def update_profile(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    # Update logged-in user's name
     current_user.name = data.name
+    if "phone_number" in data.model_fields_set:
+        current_user.phone_number = data.phone_number
 
     db.commit()
     db.refresh(current_user)
@@ -267,4 +287,137 @@ def update_profile(
     return {
         "message": "Profile updated successfully",
         "user": UserOut.model_validate(current_user),
+    }
+
+
+
+# ---------------- FORGOT PASSWORD AND OTP APIs ----------------
+
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(
+    data: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(
+        User.email == data.email
+    ).first()
+
+    if user:
+        now = datetime.now(timezone.utc)
+        recent_otp = (
+            db.query(PasswordResetOTP)
+            .filter(
+                PasswordResetOTP.user_id == user.id,
+                PasswordResetOTP.created_at >= now - timedelta(seconds=60),
+            )
+            .first()
+        )
+
+        if recent_otp is None:
+            otp = f"{secrets.randbelow(1_000_000):06d}"
+            db.query(PasswordResetOTP).filter(
+                PasswordResetOTP.user_id == user.id,
+                PasswordResetOTP.is_used.is_(False),
+            ).update(
+                {"is_used": True},
+                synchronize_session=False,
+            )
+            db.add(
+                PasswordResetOTP(
+                    user_id=user.id,
+                    otp_hash=hash_password(otp),
+                    expires_at=now + timedelta(minutes=5),
+                    attempts=0,
+                    is_used=False,
+                )
+            )
+            db.commit()
+            background_tasks.add_task(
+                send_email,
+                to_email=user.email,
+                subject="Nexora - Password Reset OTP",
+                body=f"Your Nexora password reset code is {otp}. It expires in 5 minutes.",
+            )
+
+    return {
+        "message": "If that email is registered, a password reset code will be sent shortly."
+    }
+
+
+def _validate_password_reset_otp(
+    data: PasswordResetOTPVerify,
+    db: Session,
+) -> PasswordResetOTP:
+    user = db.query(User).filter(User.email == data.email).first()
+    if user is None:
+        raise HTTPException(status_code=400, detail="Invalid or expired OTP.")
+
+    otp_record = (
+        db.query(PasswordResetOTP)
+        .filter(
+            PasswordResetOTP.user_id == user.id,
+            PasswordResetOTP.is_used.is_(False),
+        )
+        .order_by(PasswordResetOTP.created_at.desc())
+        .with_for_update()
+        .first()
+    )
+    if otp_record is None:
+        raise HTTPException(status_code=400, detail="Invalid or expired OTP.")
+
+    if otp_record.attempts >= 5:
+        raise HTTPException(status_code=429, detail="Too many OTP attempts. Request a new code.")
+
+    if _as_utc(otp_record.expires_at) <= datetime.now(timezone.utc):
+        otp_record.is_used = True
+        db.commit()
+        raise HTTPException(status_code=400, detail="Invalid or expired OTP.")
+
+    if not verify_password(data.otp, otp_record.otp_hash):
+        otp_record.attempts += 1
+        if otp_record.attempts >= 5:
+            otp_record.is_used = True
+        db.commit()
+        raise HTTPException(status_code=400, detail="Invalid or expired OTP.")
+
+    return otp_record
+
+
+@router.post("/verify-otp")
+def verify_otp(
+    data: PasswordResetOTPVerify,
+    db: Session = Depends(get_db),
+):
+    _validate_password_reset_otp(data, db)
+    db.commit()
+    return {
+        "message": "OTP verified successfully."
+    }
+
+
+@router.post("/reset-password")
+def reset_password(
+    data: PasswordReset,
+    db: Session = Depends(get_db),
+):
+    otp_data = PasswordResetOTPVerify(email=data.email, otp=data.otp)
+    otp_record = _validate_password_reset_otp(otp_data, db)
+    user = db.query(User).filter(User.id == otp_record.user_id).first()
+    if user is None:
+        raise HTTPException(status_code=400, detail="Invalid or expired OTP.")
+
+    user.password = hash_password(data.new_password)
+    otp_record.is_used = True
+    now = datetime.now(timezone.utc)
+    db.query(RefreshSession).filter(
+        RefreshSession.user_id == user.id,
+        RefreshSession.revoked_at.is_(None),
+    ).update(
+        {"revoked_at": now},
+        synchronize_session=False,
+    )
+    db.commit()
+    return {
+        "message": "Password reset successfully."
     }

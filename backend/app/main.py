@@ -14,7 +14,8 @@ from app.routers import (auth ,
     order,
     admin_order,
     filter,
-    gmail
+    gmail,
+    contact
     )
 
 app = FastAPI()
@@ -42,3 +43,4 @@ app.include_router(order.router)
 app.include_router(admin_order.router)
 app.include_router(filter.router)
 app.include_router(gmail.router)
+app.include_router(contact.router)

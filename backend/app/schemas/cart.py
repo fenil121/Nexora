@@ -39,7 +39,11 @@ class CartOut(BaseModel):
     id: int
     user_id: int
     items: list[CartItemOut] = Field(default_factory=list)
+    subtotal: Decimal
+    shipping_charge: Decimal
+    total_amount: Decimal
 
 
 class BuyNowRequest(BaseModel):
     product_id: int = Field(gt=0)
+    quantity: int = Field(default=1, ge=1)

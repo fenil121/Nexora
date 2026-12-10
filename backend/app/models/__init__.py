@@ -9,3 +9,6 @@ from app.models.address import Address
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.payment import Payment  
+from app.models.password_reset_otp import PasswordResetOTP
+from app.models.contact import ContactMessage
+from app.models.contact_reply import ContactReply

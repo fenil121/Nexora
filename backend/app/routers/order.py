@@ -1,4 +1,4 @@
-
+import logging
 from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import uuid4
@@ -15,11 +15,18 @@ from app.models.address import Address
 from app.models.cart import Cart
 from app.models.order import Order
 from app.models.order_item import OrderItem
-
+from fastapi import BackgroundTasks
 from app.schemas.order import OrderCreate, OrderOut
+from app.core.config import settings
+
+from app.services.order_email_service import (
+    send_order_confirmation_email
+)
 
 
 router = APIRouter(prefix="/order", tags=["Orders"])
+
+logger = logging.getLogger(__name__)
 
 
 @router.post(
@@ -29,6 +36,7 @@ router = APIRouter(prefix="/order", tags=["Orders"])
 )
 def place_order(
     data: OrderCreate,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -71,6 +79,7 @@ def place_order(
             order_products = [(product, data.quantity)]
 
         else:
+
             cart = db.query(Cart).filter(
                 Cart.user_id == current_user.id
             ).first()
@@ -84,6 +93,7 @@ def place_order(
             order_products = []
 
             for cart_item in cart.items:
+
                 product = db.query(Product).filter(
                     Product.id == cart_item.product_id
                 ).with_for_update().first()
@@ -117,10 +127,12 @@ def place_order(
 
             subtotal += product.selling_price * quantity
 
-        shipping_charge = Decimal("50.00")
+        shipping_charge = settings.SHIPPING_CHARGE
         discount = Decimal("0.00")
 
-        total_amount = subtotal + shipping_charge - discount
+        total_amount = (
+            subtotal + shipping_charge - discount
+        )
 
         # 5. Generate unique order number
         order_number = (
@@ -161,7 +173,9 @@ def place_order(
         # 7. Create Order Items and reduce stock
         for product, quantity in order_products:
 
-            item_total = product.selling_price * quantity
+            item_total = (
+                product.selling_price * quantity
+            )
 
             order_item = OrderItem(
                 order_id=order.id,
@@ -184,16 +198,32 @@ def place_order(
         if cart is not None:
             db.delete(cart)
 
-        # 9. Save order
+        # 9. Save order in database
         db.commit()
         db.refresh(order)
+
+        # 10. Send order confirmation email
+        # Email failure should not cancel the placed order
+        try:
+
+            background_tasks.add_task(
+                send_order_confirmation_email,
+                order=order,
+                customer_email=current_user.email
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Order confirmation email failed for order %s",
+                order.order_number
+            )
 
         return order
 
     except Exception:
         db.rollback()
         raise
-
 
 
 @router.get("/my-orders", response_model=list[OrderOut])

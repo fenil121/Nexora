@@ -53,7 +53,7 @@ class Category(Base):
         "Category",
         back_populates="parent",
         cascade="all, delete-orphan"
-    )
+    )   
 
     # Category creation date
     created_at: Mapped[datetime] = mapped_column(

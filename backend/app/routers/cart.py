@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.database import get_db
 from app.core.dependencies import get_current_user
 
@@ -16,6 +19,34 @@ router = APIRouter(
     prefix="/cart",
     tags=["Cart"]
 )
+
+
+def cart_response(cart: Cart):
+    subtotal = sum(
+        (
+            (
+                item.product.selling_price
+                if item.product.selling_price is not None
+                else item.product.price
+            )
+            * item.quantity
+            for item in cart.items
+        ),
+        Decimal("0.00"),
+    )
+    shipping_charge = (
+        settings.SHIPPING_CHARGE if cart.items else Decimal("0.00")
+    )
+
+    return {
+        "id": cart.id,
+        "user_id": cart.user_id,
+        "items": cart.items,
+        "subtotal": subtotal,
+        "shipping_charge": shipping_charge,
+        "total_amount": subtotal + shipping_charge,
+    }
+
 
 @router.post("/add",response_model=CartOut,status_code=status.HTTP_201_CREATED)
 def add_to_cart(
@@ -87,7 +118,7 @@ def add_to_cart(
     db.commit()
     db.refresh(cart)
 
-    return cart
+    return cart_response(cart)
 
 
 @router.get("/", response_model=CartOut)
@@ -105,7 +136,7 @@ def get_cart(
             detail="Cart not found."
         )
 
-    return cart
+    return cart_response(cart)
 
 @router.put("/update/{item_id}")
 def update_cart_quantity(

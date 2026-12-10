@@ -3,6 +3,7 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.database import get_db
 from app.core.dependencies import get_current_user
 
@@ -39,23 +40,27 @@ def buy_now(
             detail="This product is not available."
         )
 
-    if product.stock < 1:
+    if product.stock < data.quantity:
+
+        
         raise HTTPException(
             status_code=400,
-            detail="Product is out of stock."
+            detail="Insufficient stock."
         )
 
-    quantity = 1
-    total_amount = product.selling_price * quantity
+    subtotal = product.selling_price * data.quantity
+    shipping_charge = settings.SHIPPING_CHARGE
 
     return {
         "message": "Buy Now checkout details fetched successfully.",
         "product_id": product.id,
         "product_name": product.name,
         "image_url": product.image_url,
-        "quantity": quantity,
+        "quantity": data.quantity,
         "unit_price": product.selling_price,
-        "total_amount": total_amount
+        "subtotal": subtotal,
+        "shipping_charge": shipping_charge,
+        "total_amount": subtotal + shipping_charge,
     }
 
 
@@ -122,6 +127,8 @@ def checkout_cart(
         })
 
     # 8. Checkout summary return karo
+    shipping_charge = settings.SHIPPING_CHARGE
+
     return {
         "message": "Checkout details fetched successfully.",
         "user_id": current_user.id,
@@ -130,5 +137,6 @@ def checkout_cart(
         "items": checkout_items,
         "total_items": len(checkout_items),
         "subtotal": subtotal,
-        "total_amount": subtotal
+        "shipping_charge": shipping_charge,
+        "total_amount": subtotal + shipping_charge,
     }

@@ -1,7 +1,13 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
-
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 class UserRegister(BaseModel):
     name: str = Field(min_length=2, max_length=100)
@@ -40,11 +46,11 @@ class UserOut(BaseModel):
 
 
 
-from pydantic import BaseModel, Field, field_validator
 
 
 class UserProfileUpdate(BaseModel):
     name: str = Field(min_length=2, max_length=100)
+    phone_number: str | None = Field(default=None, min_length=7, max_length=20)
 
     @field_validator("name")
     @classmethod
@@ -55,3 +61,28 @@ class UserProfileUpdate(BaseModel):
             raise ValueError("Name cannot be empty")
 
         return value
+
+    @field_validator("phone_number")
+    @classmethod
+    def normalize_phone_number(cls, value):
+        if value is None:
+            return None
+
+        value = value.strip()
+        return value or None
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetOTPVerify(BaseModel):
+    email: EmailStr
+    otp: str = Field(pattern=r"^\d{6}$")
+
+
+class PasswordReset(BaseModel):
+    email: EmailStr
+
+    otp: str = Field(pattern=r"^\d{6}$")
+    new_password: str = Field(min_length=8, max_length=72)

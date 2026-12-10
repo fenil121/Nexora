@@ -89,6 +89,7 @@ def update_category(
             detail="Category name must include letters or numbers.",
         )
 
+
     duplicate = db.query(Category).filter(
         Category.slug == slug,
         Category.id != category_id,
