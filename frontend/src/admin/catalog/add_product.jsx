@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Plus, RefreshCw, Save, X } from "lucide-react";
+import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import AdminNavbar from "../navbar/navbar";
 import "./add_product.css";
@@ -262,12 +264,13 @@ function AddProduct() {
                         <span>{productError}</span>
                         <button
                             type="button"
+                            className="icon-text"
                             onClick={() => {
                                 setProductLoadResult(null);
                                 setProductReloadKey((key) => key + 1);
                             }}
                         >
-                            Retry product
+                            <AppIcon icon={RefreshCw} size={13} /> Retry product
                         </button>
                     </div>
                 )}
@@ -277,13 +280,14 @@ function AddProduct() {
                         <span>{categoriesError}</span>
                         <button
                             type="button"
+                            className="icon-text"
                             onClick={() => {
                                 setCategoriesError("");
                                 setIsCategoriesLoading(true);
                                 setReloadKey((key) => key + 1);
                             }}
                         >
-                            Retry categories
+                            <AppIcon icon={RefreshCw} size={13} /> Retry categories
                         </button>
                     </div>
                 )}
@@ -482,8 +486,8 @@ function AddProduct() {
                     )}
 
                         <div className="admin-add-product-actions">
-                            <Link to="/admin/products" className="admin-product-cancel">
-                                Cancel
+                            <Link to="/admin/products" className="admin-product-cancel icon-text">
+                                <AppIcon icon={X} size={14} /> Cancel
                             </Link>
                             <button
                                 type="submit"
@@ -497,6 +501,7 @@ function AddProduct() {
                                     || categories.length === 0
                                 }
                             >
+                                <AppIcon icon={isEditing ? Save : Plus} size={14} />
                                 {isSubmitting
                                     ? isEditing ? "Saving changes..." : "Adding product..."
                                     : isEditing ? "Save changes" : "Add product"}

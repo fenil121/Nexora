@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ImageOff, PackageOpen, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useAuth } from "../../context/auth_context";
+import AppIcon from "../../components/AppIcon";
 import AdminNavbar from "../navbar/navbar";
 import "./products.css";
 
@@ -167,7 +169,7 @@ function AdminProducts() {
                         <p>Manage your store’s product catalog.</p>
                     </div>
                     <Link to="/products/add_product" className="admin-products-primary">
-                        <span aria-hidden="true">+</span> Add product
+                        <AppIcon icon={Plus} size={16} /> Add product
                     </Link>
                 </section>
 
@@ -198,7 +200,7 @@ function AdminProducts() {
                             </p>
                         </div>
                         <label className="admin-products-search">
-                            <span className="admin-search-icon" aria-hidden="true">⌕</span>
+                            <AppIcon icon={Search} size={16} className="admin-search-icon" />
                             <input
                                 type="search"
                                 value={search}
@@ -229,7 +231,7 @@ function AdminProducts() {
                         </div>
                     ) : filteredProducts.length === 0 ? (
                         <div className="admin-products-empty">
-                            <span aria-hidden="true">◇</span>
+                            <AppIcon icon={PackageOpen} size={26} />
                             <strong>{products.length ? "No matching products" : "No products yet"}</strong>
                             <p>
                                 {products.length
@@ -264,7 +266,7 @@ function AdminProducts() {
                                                         <img src={product.image_url} alt="" />
                                                     ) : (
                                                         <span className="admin-product-placeholder" aria-hidden="true">
-                                                            ◇
+                                                            <AppIcon icon={ImageOff} size={20} />
                                                         </span>
                                                     )}
                                                     <span>
@@ -295,7 +297,7 @@ function AdminProducts() {
                                                         className="admin-product-edit"
                                                         aria-label={`Edit ${product.name}`}
                                                     >
-                                                        Edit
+                                                        <AppIcon icon={Pencil} size={14} /> Edit
                                                     </Link>
                                                     <button
                                                         type="button"
@@ -304,6 +306,7 @@ function AdminProducts() {
                                                         disabled={deletingProductId !== null}
                                                         onClick={() => handleDeleteProduct(product)}
                                                     >
+                                                        <AppIcon icon={Trash2} size={14} />
                                                         {deletingProductId === product.id ? "Deleting..." : "Delete"}
                                                     </button>
                                                 </div>

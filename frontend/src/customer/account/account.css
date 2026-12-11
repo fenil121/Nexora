@@ -48,6 +48,15 @@
     text-decoration: none;
 }
 
+.customer-account-links a {
+    align-items: center;
+    color: #6f4e37;
+}
+
+.customer-account-links a:hover .nexora-icon {
+    color: #493324;
+}
+
 .customer-account-links a:hover,
 .customer-panel-heading a:hover,
 .customer-account-state a:hover,
@@ -249,6 +258,12 @@
     display: inline-block;
 }
 
+.customer-account-state a.icon-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .customer-account-error,
 .customer-account-success {
     margin-bottom: 16px;
@@ -359,6 +374,65 @@
     margin: 0;
     color: #493324;
     overflow-wrap: anywhere;
+}
+
+.customer-profile-form {
+    display: grid;
+    gap: 14px;
+}
+
+.customer-profile-form label {
+    display: grid;
+    gap: 7px;
+    color: #493324;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.customer-profile-form input {
+    min-height: 42px;
+    padding: 0 11px;
+    border: 1px solid #e4ddd6;
+    color: #493324;
+    font: inherit;
+}
+
+.customer-profile-form input:focus-visible {
+    outline: 2px solid #8b6a52;
+    outline-offset: 2px;
+}
+
+.customer-profile-form input:read-only {
+    background: #f7f5f2;
+}
+
+.customer-profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.customer-profile-actions button {
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1px solid #493324;
+    background: #493324;
+    color: #fff;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.customer-profile-actions button.customer-secondary-button {
+    border-color: #e4ddd6;
+    background: #fff;
+    color: #6f4e37;
+}
+
+.customer-profile-actions button:disabled {
+    cursor: wait;
+    opacity: 0.6;
 }
 
 .customer-profile-panel > button {

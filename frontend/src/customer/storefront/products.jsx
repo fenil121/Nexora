@@ -1,7 +1,15 @@
 
 import { useMemo, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+import {
+    ArrowDownWideNarrow,
+    ListFilter,
+    RefreshCw,
+    Search,
+    SlidersHorizontal,
+} from "lucide-react";
 import Navbar from "../../components/Navbar/Navbar";
+import AppIcon from "../../components/AppIcon";
 import {
     formatPrice,
     getCategoryLabel,
@@ -81,7 +89,7 @@ function StoreProducts() {
 
                 <div className="storefront-catalog-toolbar">
                     <label className="storefront-catalog-filter">
-                        <span>Category</span>
+                        <span className="icon-field-label"><AppIcon icon={ListFilter} size={14} /> Category</span>
                         <select value={selectedCategory ? String(selectedCategory.id) : ""} onChange={handleCategoryChange}>
                             <option value="">All categories</option>
                             {categories.map((category) => (
@@ -93,7 +101,7 @@ function StoreProducts() {
                     </label>
 
                     <label className="storefront-catalog-search">
-                        <span>Search products</span>
+                        <span className="icon-field-label"><AppIcon icon={Search} size={14} /> Search products</span>
                         <input
                             type="search"
                             value={search}
@@ -103,7 +111,9 @@ function StoreProducts() {
                     </label>
 
                     <fieldset className="storefront-price-range">
-                        <legend>Price range</legend>
+                        <legend className="icon-field-label">
+                            <AppIcon icon={SlidersHorizontal} size={14} /> Price range
+                        </legend>
                         <input
                             type="number"
                             min="0"
@@ -123,7 +133,9 @@ function StoreProducts() {
                     </fieldset>
 
                     <label className="storefront-catalog-filter storefront-sort-filter">
-                        <span>Sort by</span>
+                        <span className="icon-field-label">
+                            <AppIcon icon={ArrowDownWideNarrow} size={14} /> Sort by
+                        </span>
                         <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
                             <option value="featured">Featured</option>
                             <option value="price-low-high">Price: low to high</option>
@@ -136,7 +148,9 @@ function StoreProducts() {
                 {error && (
                     <div className="storefront-catalog-error" role="alert">
                         <p>{error}</p>
-                        <button type="button" onClick={retry}>Try again</button>
+                        <button type="button" className="icon-text" onClick={retry}>
+                            <AppIcon icon={RefreshCw} size={14} /> Try again
+                        </button>
                     </div>
                 )}
 

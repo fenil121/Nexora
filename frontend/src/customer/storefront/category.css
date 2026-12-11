@@ -150,6 +150,14 @@
     font-weight: 700;
 }
 
+.storefront-category-card-action .nexora-icon {
+    transition: transform 160ms ease;
+}
+
+.storefront-category-card:hover .storefront-category-card-action .nexora-icon {
+    transform: translate(2px, -2px);
+}
+
 .storefront-catalog-error,
 .storefront-catalog-state {
     padding: 28px;

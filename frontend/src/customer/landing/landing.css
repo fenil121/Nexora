@@ -109,10 +109,6 @@
     border-color: var(--dark-mocha);
 }
 
-.hero-primary-btn span {
-    font-size: 17px;
-}
-
 .hero-secondary-btn {
     color: var(--dark-mocha);
     text-decoration: none;
@@ -133,7 +129,6 @@
 
 .hero-note-icon {
     color: var(--mocha);
-    font-size: 18px;
 }
 
 /* HERO IMAGE */
@@ -302,7 +297,6 @@
     border: 1px solid var(--lavender);
     color: var(--mocha);
     border-radius: 50%;
-    font-size: 22px;
 }
 
 .benefit-item h3 {

@@ -1,5 +1,7 @@
 import { Link, Navigate, useParams } from "react-router-dom";
+import { ArrowUpRight, RefreshCw } from "lucide-react";
 import Navbar from "../../components/Navbar/Navbar";
+import AppIcon from "../../components/AppIcon";
 import {
     getCategoryDestination,
     getCategoryImage,
@@ -66,7 +68,9 @@ function StoreCategories() {
                 {error && (
                     <div className="storefront-catalog-error" role="alert">
                         <p>{error}</p>
-                        <button type="button" onClick={retry}>Try again</button>
+                        <button type="button" className="icon-text" onClick={retry}>
+                            <AppIcon icon={RefreshCw} size={14} /> Try again
+                        </button>
                     </div>
                 )}
 
@@ -110,7 +114,7 @@ function StoreCategories() {
                                         </p>
                                         <span className="storefront-category-card-action">
                                             {subcategories.length ? "View subcategories" : "View products"}
-                                            <span aria-hidden="true">↗</span>
+                                            <AppIcon icon={ArrowUpRight} size={15} className="icon-arrow" />
                                         </span>
                                     </div>
                                 </Link>

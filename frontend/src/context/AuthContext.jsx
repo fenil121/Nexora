@@ -132,6 +132,15 @@ export function AuthProvider({ children }) {
 
     const clearAuthError = useCallback(() => setAuthError(""), []);
 
+    const updateUser = useCallback((updatedUser) => {
+        setUser(updatedUser);
+        for (const storage of [window.localStorage, window.sessionStorage]) {
+            if (storage.getItem(TOKEN_KEY)) {
+                storage.setItem(NAME_KEY, updatedUser.name || "");
+            }
+        }
+    }, []);
+
     const login = useCallback(async (credentials, expectedRole, rememberMe) => {
         setAuthError("");
         const result = await requestJson("/auth/login", {
@@ -340,6 +349,7 @@ export function AuthProvider({ children }) {
         clearAuthError,
         login,
         logout,
+        updateUser,
         adminApiRequest,
         customerApiRequest,
         loadAdminDashboard,
@@ -350,6 +360,7 @@ export function AuthProvider({ children }) {
         clearAuthError,
         login,
         logout,
+        updateUser,
         adminApiRequest,
         customerApiRequest,
         loadAdminDashboard,

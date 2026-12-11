@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { LogIn, UserPlus } from "lucide-react";
+import AppIcon from "../../components/AppIcon";
 import "./customer_register.css";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -236,6 +238,7 @@ function CustomerRegister() {
                             className="register-submit"
                             disabled={isSubmitting}
                         >
+                            <AppIcon icon={UserPlus} size={16} />
                             {isSubmitting ? "Creating Account..." : "Create Account"}
                         </button>
 
@@ -243,7 +246,9 @@ function CustomerRegister() {
 
                     <p className="register-login-link">
                         Already have an account?
-                        <Link to="/customer/login"> Login</Link>
+                        <Link to="/customer/login" className="icon-text">
+                            <AppIcon icon={LogIn} size={14} /> Login
+                        </Link>
                     </p>
 
                 </div>

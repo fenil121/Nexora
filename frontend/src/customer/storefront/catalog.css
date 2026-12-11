@@ -83,6 +83,16 @@
     font-weight: 700;
 }
 
+.icon-field-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-field-label .nexora-icon {
+    color: #6f4e37;
+}
+
 .storefront-catalog-filter {
     width: min(320px, 40%);
 }

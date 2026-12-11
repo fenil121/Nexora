@@ -2,8 +2,24 @@
 import "./Navbar.css";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback } from "react";
+import {
+    ChevronDown,
+    CircleAlert,
+    ClipboardList,
+    Home,
+    Info,
+    LoaderCircle,
+    LogIn,
+    Mail,
+    Package,
+    ShoppingCart,
+    Tags,
+    UserPlus,
+    UserRound,
+} from "lucide-react";
 import { useAuth } from "../../context/auth_context";
 import { getCategoryDestination } from "../../customer/storefront/catalog_utils";
+import AppIcon from "../AppIcon";
 
 function Navbar({ categories = [] }) {
     const { customerApiRequest, isLoading, user } = useAuth();
@@ -93,6 +109,7 @@ function Navbar({ categories = [] }) {
                             `nav-link ${isActive ? "active" : ""}`
                         }
                     >
+                        <AppIcon icon={Home} size={15} />
                         Home
                     </NavLink>
 
@@ -103,6 +120,7 @@ function Navbar({ categories = [] }) {
                             `nav-link ${isActive ? "active" : ""}`
                         }
                     >
+                        <AppIcon icon={Package} size={15} />
                         Products
                     </NavLink>
 
@@ -112,6 +130,7 @@ function Navbar({ categories = [] }) {
                             `nav-link ${isActive ? "active" : ""}`
                         }
                     >
+                        <AppIcon icon={ClipboardList} size={15} />
                         My Orders
                     </NavLink>
 
@@ -134,8 +153,13 @@ function Navbar({ categories = [] }) {
                                 setCategoryOpen((previous) => !previous)
                             }
                         >
+                            <AppIcon icon={Tags} size={15} />
                             Categories
-                            <span className="dropdown-arrow"></span>
+                            <AppIcon
+                                icon={ChevronDown}
+                                size={15}
+                                className="navbar-dropdown-chevron"
+                            />
                         </button>
 
                         <div className="navbar-dropdown-menu">
@@ -184,11 +208,12 @@ function Navbar({ categories = [] }) {
                     </div>
 
                     <NavLink
-                        to="/about"
+                        to="/customer/about"
                         className={({ isActive }) =>
                             `nav-link ${isActive ? "active" : ""}`
                         }
                     >
+                        <AppIcon icon={Info} size={15} />
                         About Us
                     </NavLink>
 
@@ -198,6 +223,7 @@ function Navbar({ categories = [] }) {
                             `nav-link ${isActive ? "active" : ""}`
                         }
                     >
+                        <AppIcon icon={Mail} size={15} />
                         Contact
                     </NavLink>
 
@@ -221,13 +247,13 @@ function Navbar({ categories = [] }) {
                                         : `Cart, ${cartCount ?? "loading"} items`}
                                     title={cartCountError || "Cart"}
                                 >
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6" />
-                                        <circle cx="10" cy="20" r="1.2" />
-                                        <circle cx="18" cy="20" r="1.2" />
-                                    </svg>
+                                    <AppIcon icon={ShoppingCart} size={23} />
                                     <span className={`navbar-cart-count${cartCountError ? " has-error" : ""}`}>
-                                        {cartCountError ? "!" : cartCount === null ? "…" : cartCount > 99 ? "99+" : cartCount}
+                                        {cartCountError
+                                            ? <AppIcon icon={CircleAlert} size={12} />
+                                            : cartCount === null
+                                                ? <AppIcon icon={LoaderCircle} size={12} />
+                                                : cartCount > 99 ? "99+" : cartCount}
                                     </span>
                                 </Link>
                             )}
@@ -237,10 +263,7 @@ function Navbar({ categories = [] }) {
                                 aria-label={user.role === "admin" ? "Admin dashboard" : "Settings"}
                                 title={user.role === "admin" ? "Admin dashboard" : "Settings"}
                             >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="12" cy="8" r="3.5" />
-                                    <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
-                                </svg>
+                                <AppIcon icon={UserRound} size={22} />
                             </Link>
                         </div>
                     ) : (
@@ -249,6 +272,7 @@ function Navbar({ categories = [] }) {
                                 to="/customer/login"
                                 className="login-btn"
                             >
+                                <AppIcon icon={LogIn} size={15} />
                                 Login
                             </Link>
 
@@ -256,6 +280,7 @@ function Navbar({ categories = [] }) {
                                 to="/customer/register"
                                 className="register-btn"
                             >
+                                <AppIcon icon={UserPlus} size={15} />
                                 Register
                             </Link>
                         </>

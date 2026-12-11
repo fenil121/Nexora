@@ -1,6 +1,14 @@
 
 import { Link } from "react-router-dom";
+import {
+    ArrowUpRight,
+    MoveRight,
+    RefreshCw,
+    ShieldCheck,
+    Sparkles,
+} from "lucide-react";
 import Navbar from "../../components/Navbar/Navbar";
+import AppIcon from "../../components/AppIcon";
 import {
     formatPrice,
     getCategoryDestination,
@@ -46,7 +54,7 @@ function Landing() {
 
                             <div className="hero-actions">
                                 <Link to="/products" className="hero-primary-btn">
-                                    Explore Collection <span>↗</span>
+                                    Explore Collection <AppIcon icon={ArrowUpRight} size={17} className="icon-arrow" />
                                 </Link>
 
                                 <a href="#categories" className="hero-secondary-btn">
@@ -55,7 +63,7 @@ function Landing() {
                             </div>
 
                             <div className="hero-note">
-                                <span className="hero-note-icon">✦</span>
+                                <AppIcon icon={Sparkles} size={17} className="hero-note-icon" />
                                 <span>Curated products. Better everyday living.</span>
                             </div>
                         </div>
@@ -72,7 +80,9 @@ function Landing() {
                             <div className="hero-image-label">
                                 <span className="label-small">CURATED FOR YOU</span>
                                 <strong>Find your next favourite.</strong>
-                                <Link to="/products">Shop the collection ↗</Link>
+                                <Link to="/products" className="icon-text">
+                                    Shop the collection <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
+                                </Link>
                             </div>
 
                             <div className="hero-floating-number">
@@ -93,7 +103,7 @@ function Landing() {
                 {/* BENEFITS */}
                 <section className="benefits-section">
                     <div className="benefit-item">
-                        <span className="benefit-icon">✧</span>
+                        <span className="benefit-icon"><AppIcon icon={Sparkles} size={19} /></span>
                         <div>
                             <h3>Carefully Selected</h3>
                             <p>Products worth discovering</p>
@@ -101,7 +111,7 @@ function Landing() {
                     </div>
 
                     <div className="benefit-item">
-                        <span className="benefit-icon">◇</span>
+                        <span className="benefit-icon"><AppIcon icon={ShieldCheck} size={19} /></span>
                         <div>
                             <h3>Secure Shopping</h3>
                             <p>A safe shopping experience</p>
@@ -109,7 +119,7 @@ function Landing() {
                     </div>
 
                     <div className="benefit-item">
-                        <span className="benefit-icon">↗</span>
+                        <span className="benefit-icon"><AppIcon icon={MoveRight} size={19} /></span>
                         <div>
                             <h3>Easy Experience</h3>
                             <p>Simple from start to finish</p>
@@ -120,7 +130,9 @@ function Landing() {
                 {error && (
                     <div className="landing-catalog-error" role="alert">
                         <p>{error}</p>
-                        <button type="button" onClick={retry}>Try again</button>
+                        <button type="button" className="icon-text" onClick={retry}>
+                            <AppIcon icon={RefreshCw} size={14} /> Try again
+                        </button>
                     </div>
                 )}
 
@@ -134,7 +146,7 @@ function Landing() {
                         </div>
 
                         <Link to="/categories" className="section-link">
-                            View all categories ↗
+                            View all categories <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
                         </Link>
                     </div>
 
@@ -164,7 +176,9 @@ function Landing() {
                                                         : "Discover this collection."}
                                                 </p>
                                             </div>
-                                            <div className="category-arrow">↗</div>
+                                            <div className="category-arrow">
+                                                <AppIcon icon={ArrowUpRight} size={17} className="icon-arrow" />
+                                            </div>
                                         </Link>
                                     </div>
                                 );
@@ -185,7 +199,7 @@ function Landing() {
                         </div>
 
                         <Link to="/products" className="section-link">
-                            Explore all products ↗
+                            Explore all products <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
                         </Link>
                     </div>
 
@@ -210,9 +224,10 @@ function Landing() {
                                             </span>
                                             <Link
                                                 to={`/products?category=${product.category_id}`}
-                                                className="product-view-btn"
+                                                className="product-view-btn icon-text"
                                             >
-                                                Explore collection ↗
+                                                Explore collection
+                                                <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
                                             </Link>
                                         </div>
                                         <div className="product-info">
@@ -263,7 +278,7 @@ function Landing() {
                         </p>
 
                         <Link to="/products" className="brand-button">
-                            Discover Nexora <span>↗</span>
+                            Discover Nexora <AppIcon icon={ArrowUpRight} size={17} className="icon-arrow" />
                         </Link>
                     </div>
                 </section>
@@ -282,7 +297,9 @@ function Landing() {
                             placeholder="Enter your email address"
                             aria-label="Email address"
                         />
-                        <button type="button">Join Us ↗</button>
+                        <button type="button" className="icon-text">
+                            Join Us <AppIcon icon={ArrowUpRight} size={15} className="icon-arrow" />
+                        </button>
                     </form>
                 </section>
             </main>

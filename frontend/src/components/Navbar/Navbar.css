@@ -52,6 +52,9 @@
 
 .nav-link {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     color: #493324;
     text-decoration: none;
     font-size: 14px;
@@ -63,6 +66,16 @@
 .nav-link:hover,
 .nav-link.active {
     color: #6F4E37;
+}
+
+.nav-link .nexora-icon,
+.navbar-dropdown-trigger .nexora-icon {
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-link:hover .nexora-icon,
+.nav-link.active .nexora-icon {
+    transform: translateY(-1px);
 }
 
 /* Active Underline */
@@ -136,25 +149,12 @@
     transform: scaleX(1);
 }
 
-/* CSS Chevron Icon */
-.dropdown-arrow {
-    width: 8px;
-    height: 8px;
-    display: inline-block;
-
-    border-right: 1.7px solid currentColor;
-    border-bottom: 1.7px solid currentColor;
-
-    transform: rotate(45deg);
-    margin-top: -4px;
-
+.navbar-dropdown-chevron {
     transition: transform 0.3s ease;
 }
 
-/* Rotate Arrow */
-.navbar-dropdown.dropdown-open .dropdown-arrow {
-    transform: rotate(225deg);
-    margin-top: 4px;
+.navbar-dropdown.dropdown-open .navbar-dropdown-chevron {
+    transform: rotate(180deg);
 }
 
 /* Dropdown Menu */
@@ -274,6 +274,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
 
     min-width: auto;
     padding: 10px 0;
@@ -303,6 +304,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 7px;
 
     min-width: 104px;
     padding: 12px 18px;
@@ -500,6 +502,14 @@
     .nav-link,
     .navbar-dropdown-trigger {
         font-size: 12px;
+    }
+
+    .nav-link .nexora-icon,
+    .navbar-dropdown-trigger > .nexora-icon,
+    .login-btn > .nexora-icon,
+    .register-btn > .nexora-icon {
+        width: 14px;
+        height: 14px;
     }
 
     .login-btn {

@@ -101,6 +101,16 @@
     font-weight: 700;
 }
 
+.admin-orders-filters .icon-field-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-orders-filters .icon-field-label .nexora-icon {
+    color: var(--orders-brown);
+}
+
 .admin-orders-filters input,
 .admin-orders-filters select,
 .admin-order-status-control select {

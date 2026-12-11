@@ -14,6 +14,7 @@ import {
     SettingsPage,
 } from "./customer/account/account";
 import CustomerLogin from "./customer/auth/customer_login";
+import CustomerForgotPassword from "./customer/auth/customer_forgot_password";
 import CustomerRegister from "./customer/auth/customer_register";
 import AdminLogin from "./admin/auth/admin_login";
 import AdminDashboard from "./admin/dashboard/dashboard";
@@ -23,6 +24,10 @@ import AddProduct from "./admin/catalog/add_product";
 import AddCategory from "./admin/catalog/add_category";
 import { AuthProvider } from "./context/AuthContext";
 import { useAuth } from "./context/auth_context";
+import About from "./customer/aboutus/about";
+import Contact from "./customer/contactus/contact";
+import ContactMessages from "./admin/contact/contact_messages";
+import ContactDetails from "./admin/contact/contact_details";
 
 function CustomerOnly({ children }) {
     const location = useLocation();
@@ -54,6 +59,9 @@ function App() {
                     <Route path="/categories" element={<StoreCategories />} />
                     <Route path="/categories/:categoryId" element={<StoreCategories />} />
                     <Route path="/customer/login" element={<CustomerLogin />} />
+                    <Route path="/customer/forgot-password" element={<CustomerForgotPassword />} />
+                    <Route path="/customer/about" element={<About />} />
+                    <Route path="/contactus" element={<Contact />} />
                     <Route path="/customer/register" element={<CustomerRegister />} />
                     <Route path="/cart" element={<CustomerOnly><CartPage /></CustomerOnly>} />
                     <Route path="/checkout" element={<CustomerOnly><CheckoutPage /></CustomerOnly>} />
@@ -66,6 +74,8 @@ function App() {
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />
                     <Route path="/admin/orders" element={<AdminOrdersPage />} />
                     <Route path="/admin/orders/:orderId" element={<AdminOrderDetailsPage />} />
+                    <Route path="/admin/contact-messages" element={<ContactMessages />} />
+                    <Route path="/admin/contact-messages/:messageId" element={<ContactDetails />} />
                     <Route path="/admin/products" element={<AdminProducts />} />
                     <Route path="/admin/products/add" element={<AddProduct />} />
                     <Route path="/admin/products/:productId/edit" element={<AddProduct />} />

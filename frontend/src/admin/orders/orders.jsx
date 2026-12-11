@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, ListFilter, RefreshCw, Search } from "lucide-react";
+import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import AdminNavbar from "../navbar/navbar";
 import "./orders.css";
@@ -147,13 +149,14 @@ function AdminOrdersContent() {
                         <p>{error}</p>
                         <button
                             type="button"
+                            className="icon-text"
                             onClick={() => {
                                 setIsLoading(true);
                                 setError("");
                                 setReloadKey((key) => key + 1);
                             }}
                         >
-                            Try again
+                            <AppIcon icon={RefreshCw} size={14} /> Try again
                         </button>
                     </div>
                 )}
@@ -161,7 +164,9 @@ function AdminOrdersContent() {
                 <section className="admin-orders-panel">
                     <div className="admin-orders-filters">
                         <label>
-                            <span>Search orders</span>
+                            <span className="icon-field-label">
+                                <AppIcon icon={Search} size={14} /> Search orders
+                            </span>
                             <input
                                 type="search"
                                 value={search}
@@ -170,7 +175,9 @@ function AdminOrdersContent() {
                             />
                         </label>
                         <label>
-                            <span>Order status</span>
+                            <span className="icon-field-label">
+                                <AppIcon icon={ListFilter} size={14} /> Order status
+                            </span>
                             <select value={orderStatus} onChange={(event) => setOrderStatus(event.target.value)}>
                                 <option value="">All statuses</option>
                                 {orderStatuses.map((value) => (
@@ -179,7 +186,9 @@ function AdminOrdersContent() {
                             </select>
                         </label>
                         <label>
-                            <span>Payment status</span>
+                            <span className="icon-field-label">
+                                <AppIcon icon={ListFilter} size={14} /> Payment status
+                            </span>
                             <select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)}>
                                 <option value="">All payment statuses</option>
                                 {paymentStatuses.map((value) => (
@@ -222,7 +231,9 @@ function AdminOrdersContent() {
                                                 <small>{formatStatus(order.payment_method)}</small>
                                             </td>
                                             <td>
-                                                <Link to={`/admin/orders/${order.id}`}>Manage</Link>
+                                                <Link to={`/admin/orders/${order.id}`} className="icon-text">
+                                                    Manage <AppIcon icon={ArrowRight} size={13} className="icon-arrow" />
+                                                </Link>
                                             </td>
                                         </tr>
                                     ))}
@@ -305,7 +316,14 @@ function AdminOrderDetailsContent() {
                     <span aria-hidden="true">/</span>
                     <strong>Details</strong>
                 </div>
-                {error && <div className="admin-orders-error" role="alert"><p>{error}</p><button type="button" onClick={retryOrder}>Try again</button></div>}
+                {error && (
+                    <div className="admin-orders-error" role="alert">
+                        <p>{error}</p>
+                        <button type="button" className="icon-text" onClick={retryOrder}>
+                            <AppIcon icon={RefreshCw} size={14} /> Try again
+                        </button>
+                    </div>
+                )}
                 {message && <p className="admin-orders-success" role="status">{message}</p>}
                 {isLoading ? (
                     <p className="admin-orders-state" role="status">Loading order...</p>
@@ -317,7 +335,9 @@ function AdminOrderDetailsContent() {
                                 <h1>{order.order_number}</h1>
                                 <p>Placed {formatDate(order.created_at)}</p>
                             </div>
-                            <Link className="admin-order-back-link" to="/admin/orders">Back to orders</Link>
+                            <Link className="admin-order-back-link icon-text" to="/admin/orders">
+                                <AppIcon icon={ArrowLeft} size={14} /> Back to orders
+                            </Link>
                         </header>
                         <div className="admin-order-detail-grid">
                             <section className="admin-orders-panel">

@@ -241,6 +241,10 @@
 
 .register-submit {
     min-height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     border: 1px solid var(--register-brown);
     border-radius: 0;
     background: var(--register-brown);

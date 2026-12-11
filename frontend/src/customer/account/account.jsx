@@ -1,6 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+    ArrowRight,
+    ArrowLeft,
+    LogOut,
+    MapPin,
+    Minus,
+    PackageCheck,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Save,
+    Settings,
+    ShoppingCart,
+    Trash2,
+    Truck,
+    UserRound,
+    X,
+} from "lucide-react";
 import Navbar from "../../components/Navbar/Navbar";
+import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import { formatPrice } from "../storefront/catalog_utils";
 import { notifyCartUpdated } from "../../services/cart_events";
@@ -54,7 +73,11 @@ function RequestError({ message, onRetry }) {
     return (
         <div className="customer-account-error" role="alert">
             <p>{message}</p>
-            {onRetry && <button type="button" onClick={onRetry}>Try again</button>}
+            {onRetry && (
+                <button type="button" className="icon-text" onClick={onRetry}>
+                    <AppIcon icon={RefreshCw} size={14} /> Try again
+                </button>
+            )}
         </div>
     );
 }
@@ -62,11 +85,11 @@ function RequestError({ message, onRetry }) {
 function AccountLinks() {
     return (
         <nav className="customer-account-links" aria-label="Account navigation">
-            <Link to="/account">Profile</Link>
-            <Link to="/account/settings">Settings</Link>
-            <Link to="/account/addresses">Addresses</Link>
-            <Link to="/account/orders">My orders</Link>
-            <Link to="/cart">Cart</Link>
+            <Link to="/account" className="icon-text"><AppIcon icon={UserRound} size={14} /> Profile</Link>
+            <Link to="/account/settings" className="icon-text"><AppIcon icon={Settings} size={14} /> Settings</Link>
+            <Link to="/account/addresses" className="icon-text"><AppIcon icon={MapPin} size={14} /> Addresses</Link>
+            <Link to="/account/orders" className="icon-text"><AppIcon icon={PackageCheck} size={14} /> My orders</Link>
+            <Link to="/cart" className="icon-text"><AppIcon icon={ShoppingCart} size={14} /> Cart</Link>
         </nav>
     );
 }
@@ -140,11 +163,6 @@ function CartPage() {
     }
 
     const items = cart?.items || [];
-    const total = items.reduce(
-        (sum, item) => sum + Number(item.product.selling_price ?? item.product.price) * item.quantity,
-        0,
-    );
-
     return (
         <CustomerLayout title="Your cart">
             <AccountLinks />
@@ -173,7 +191,7 @@ function CartPage() {
                                                 disabled={isUpdating || item.quantity <= 1}
                                                 onClick={() => updateQuantity(item, item.quantity - 1)}
                                             >
-                                                −
+                                                <AppIcon icon={Minus} size={14} />
                                             </button>
                                             <strong>{item.quantity}</strong>
                                             <button
@@ -182,7 +200,7 @@ function CartPage() {
                                                 disabled={isUpdating}
                                                 onClick={() => updateQuantity(item, item.quantity + 1)}
                                             >
-                                                +
+                                                <AppIcon icon={Plus} size={14} />
                                             </button>
                                         </div>
                                     </div>
@@ -195,11 +213,20 @@ function CartPage() {
                     </section>
                     <aside className="customer-account-panel customer-order-summary">
                         <h2>Order summary</h2>
-                        <div><span>Subtotal</span><strong>{formatPrice(total)}</strong></div>
-                        <div><span>Shipping</span><strong>{formatPrice(0)}</strong></div>
-                        <div className="customer-summary-total"><span>Total</span><strong>{formatPrice(total)}</strong></div>
-                        <button type="button" onClick={() => navigate("/checkout")}>
-                            Continue to checkout
+                        <div>
+                            <span>Subtotal</span>
+                            <strong>{formatPrice(Number(cart.subtotal))}</strong>
+                        </div>
+                        <div>
+                            <span>Shipping</span>
+                            <strong>{formatPrice(Number(cart.shipping_charge))}</strong>
+                        </div>
+                        <div className="customer-summary-total">
+                            <span>Total</span>
+                            <strong>{formatPrice(Number(cart.total_amount))}</strong>
+                        </div>
+                        <button type="button" className="icon-text" onClick={() => navigate("/checkout")}>
+                            Continue to checkout <AppIcon icon={ArrowRight} size={15} className="icon-arrow" />
                         </button>
                         <button
                             type="button"
@@ -207,7 +234,7 @@ function CartPage() {
                             disabled={isUpdating}
                             onClick={clearCart}
                         >
-                            Clear cart
+                            <AppIcon icon={Trash2} size={14} /> Clear cart
                         </button>
                     </aside>
                 </div>
@@ -215,7 +242,9 @@ function CartPage() {
                 <div className="customer-account-state">
                     <h2>Your cart is empty</h2>
                     <p>Explore the collection and add something you love.</p>
-                    <Link to="/products">Browse products</Link>
+                    <Link to="/products" className="icon-text">
+                        Browse products <AppIcon icon={ArrowRight} size={14} className="icon-arrow" />
+                    </Link>
                 </div>
             )}
         </CustomerLayout>
@@ -242,7 +271,10 @@ function CheckoutPage() {
                     ? customerApiRequest("/checkout/buy-now", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ product_id: buyNowProductId }),
+                        body: JSON.stringify({
+                            product_id: buyNowProductId,
+                            quantity: requestedQuantity,
+                        }),
                     })
                     : customerApiRequest("/checkout/cart", { method: "POST" }),
                 customerApiRequest("/address/"),
@@ -259,7 +291,7 @@ function CheckoutPage() {
         } finally {
             setIsLoading(false);
         }
-    }, [buyNowProductId, customerApiRequest]);
+    }, [buyNowProductId, customerApiRequest, requestedQuantity]);
 
     useEffect(() => {
         loadCheckout();
@@ -314,7 +346,7 @@ function CheckoutPage() {
             item_total: Number(checkout.unit_price) * requestedQuantity,
         }]
         : checkout?.items || [];
-    const total = checkoutItems.reduce((sum, item) => sum + Number(item.item_total), 0);
+    const total = Number(checkout?.total_amount ?? 0);
 
     return (
         <CustomerLayout title="Checkout">
@@ -333,7 +365,9 @@ function CheckoutPage() {
                     <section className="customer-account-panel">
                         <div className="customer-panel-heading">
                             <h2>Delivery address</h2>
-                            <Link to="/account/addresses">Manage addresses</Link>
+                            <Link to="/account/addresses" className="icon-text">
+                                <AppIcon icon={MapPin} size={14} /> Manage addresses
+                            </Link>
                         </div>
                         {addresses.length ? (
                             <div className="customer-address-options">
@@ -358,7 +392,9 @@ function CheckoutPage() {
                         ) : (
                             <div className="customer-account-state">
                                 <p>Add an address to continue.</p>
-                                <Link to="/account/addresses">Add delivery address</Link>
+                                <Link to="/account/addresses" className="icon-text">
+                                    <AppIcon icon={Plus} size={14} /> Add delivery address
+                                </Link>
                             </div>
                         )}
                         <div className="customer-payment-note">
@@ -375,9 +411,10 @@ function CheckoutPage() {
                                 <strong>{formatPrice(item.item_total)}</strong>
                             </div>
                         ))}
-                        <div><span>Shipping</span><strong>{formatPrice(checkout.shipping_charge || 0)}</strong></div>
+                        <div><span>Shipping</span><strong>{formatPrice(Number(checkout.shipping_charge))}</strong></div>
                         <div className="customer-summary-total"><span>Total</span><strong>{formatPrice(total)}</strong></div>
-                        <button type="submit" disabled={!addresses.length || isSubmitting}>
+                        <button type="submit" className="icon-text" disabled={!addresses.length || isSubmitting}>
+                            <AppIcon icon={PackageCheck} size={15} />
                             {isSubmitting ? "Placing order..." : "Place order"}
                         </button>
                     </aside>
@@ -388,21 +425,33 @@ function CheckoutPage() {
 }
 
 function ProfilePage() {
-    const { customerApiRequest, logout, user } = useAuth();
+    const { customerApiRequest, logout, updateUser, user } = useAuth();
     const [profile, setProfile] = useState(user);
+    const [form, setForm] = useState({
+        name: user?.name || "",
+        phone_number: user?.phone_number || "",
+    });
     const [error, setError] = useState("");
+    const [saveError, setSaveError] = useState("");
+    const [message, setMessage] = useState("");
     const [isLoading, setIsLoading] = useState(true);
+    const [isEditing, setIsEditing] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
 
     const loadProfile = useCallback(async () => {
         try {
             const result = await customerApiRequest("/auth/me");
-            setProfile({ ...result, phone_number: result.phone_number ?? user?.phone_number ?? null });
+            setProfile(result);
+            setForm({
+                name: result.name || "",
+                phone_number: result.phone_number || "",
+            });
         } catch (requestError) {
             setError(requestError instanceof Error ? requestError.message : "Unable to load your profile.");
         } finally {
             setIsLoading(false);
         }
-    }, [customerApiRequest, user]);
+    }, [customerApiRequest]);
 
     useEffect(() => {
         loadProfile();
@@ -414,6 +463,55 @@ function ProfilePage() {
         loadProfile();
     }
 
+    function startEditing() {
+        setForm({
+            name: profile.name || "",
+            phone_number: profile.phone_number || "",
+        });
+        setIsEditing(true);
+        setSaveError("");
+        setMessage("");
+    }
+
+    function cancelEditing() {
+        setIsEditing(false);
+        setSaveError("");
+        setForm({
+            name: profile.name || "",
+            phone_number: profile.phone_number || "",
+        });
+    }
+
+    async function saveProfile(event) {
+        event.preventDefault();
+        setIsSaving(true);
+        setSaveError("");
+        setMessage("");
+
+        try {
+            const result = await customerApiRequest("/auth/profile", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: form.name,
+                    phone_number: form.phone_number.trim() || null,
+                }),
+            });
+            setProfile(result.user);
+            setForm({
+                name: result.user.name || "",
+                phone_number: result.user.phone_number || "",
+            });
+            updateUser(result.user);
+            setIsEditing(false);
+            setMessage("Profile updated successfully.");
+        } catch (requestError) {
+            setSaveError(requestError instanceof Error ? requestError.message : "Unable to update your profile.");
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
     return (
         <CustomerLayout title="My profile">
             <AccountLinks />
@@ -422,16 +520,70 @@ function ProfilePage() {
                 <p className="customer-account-state" role="status">Loading profile...</p>
             ) : profile ? (
                 <section className="customer-account-panel customer-profile-panel">
-                    <dl>
-                        <div><dt>Name</dt><dd>{profile.name || "—"}</dd></div>
-                        <div><dt>Email</dt><dd>{profile.email || "—"}</dd></div>
-                        <div><dt>Phone</dt><dd>{profile.phone_number || "Not available from the profile API"}</dd></div>
-                    </dl>
-                    <p className="customer-account-note">
-                        Profile editing will be available when the backend provides a profile update endpoint.
-                    </p>
-                    <button type="button" className="customer-secondary-button" onClick={logout}>
-                        Sign out
+                    {message && <p className="customer-account-success" role="status">{message}</p>}
+                    {saveError && <p className="customer-account-error" role="alert">{saveError}</p>}
+                    {isEditing ? (
+                        <form className="customer-profile-form" onSubmit={saveProfile}>
+                            <label>
+                                Name
+                                <input
+                                    type="text"
+                                    value={form.name}
+                                    minLength={2}
+                                    maxLength={100}
+                                    required
+                                    onChange={(event) => setForm((current) => ({
+                                        ...current,
+                                        name: event.target.value,
+                                    }))}
+                                />
+                            </label>
+                            <label>
+                                Email
+                                <input type="email" value={profile.email || ""} readOnly />
+                            </label>
+                            <label>
+                                Phone number
+                                <input
+                                    type="tel"
+                                    value={form.phone_number}
+                                    minLength={form.phone_number ? 7 : undefined}
+                                    maxLength={20}
+                                    onChange={(event) => setForm((current) => ({
+                                        ...current,
+                                        phone_number: event.target.value,
+                                    }))}
+                                />
+                            </label>
+                            <div className="customer-profile-actions">
+                                <button type="submit" disabled={isSaving}>
+                                    <AppIcon icon={Save} size={14} />
+                                    {isSaving ? "Saving..." : "Save changes"}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="customer-secondary-button"
+                                    disabled={isSaving}
+                                    onClick={cancelEditing}
+                                >
+                                    <AppIcon icon={X} size={14} /> Cancel
+                                </button>
+                            </div>
+                        </form>
+                    ) : (
+                        <>
+                            <dl>
+                                <div><dt>Name</dt><dd>{profile.name || "—"}</dd></div>
+                                <div><dt>Email</dt><dd>{profile.email || "—"}</dd></div>
+                                <div><dt>Phone</dt><dd>{profile.phone_number || "Not added"}</dd></div>
+                            </dl>
+                            <button type="button" className="icon-text" onClick={startEditing}>
+                                <AppIcon icon={Pencil} size={14} /> Edit profile
+                            </button>
+                        </>
+                    )}
+                    <button type="button" className="customer-secondary-button icon-text" onClick={logout}>
+                        <AppIcon icon={LogOut} size={14} /> Sign out
                     </button>
                 </section>
             ) : null}
@@ -444,10 +596,7 @@ function SettingsPage() {
         <CustomerLayout title="Settings">
             <AccountLinks />
             <section className="customer-account-panel customer-settings-panel">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.6 2.8-.2-.1a1.7 1.7 0 0 0-1.9.3l-.2.2h-3.2l-.1-.2a1.7 1.7 0 0 0-1.9-.3l-.2.1-1.6-2.8.1-.1a1.7 1.7 0 0 0 .3-1.9l-.1-.2-2.8-1.6.1-.2a1.7 1.7 0 0 0-.3-1.9l-.2-.1V8l.2-.1a1.7 1.7 0 0 0 .3-1.9l-.1-.2 2.8-1.6.2.1a1.7 1.7 0 0 0 1.9-.3l.1-.2h3.2l.2.2a1.7 1.7 0 0 0 1.9.3l.2-.1 1.6 2.8-.1.2a1.7 1.7 0 0 0-.3 1.9l.1.1 2.8 1.6-.1.2a1.7 1.7 0 0 0 .3 1.9l.2.1v3.2l-.2.2-2.8 1.6z" />
-                </svg>
+                <AppIcon icon={Settings} size={38} />
                 <h2>Account settings</h2>
                 <p>Settings options will be available here when they are ready.</p>
                 <Link to="/account">Back to profile</Link>
@@ -574,8 +723,12 @@ function AddressBookPage() {
                                     <p>{address.city}, {address.state} {address.pincode}, {address.country}</p>
                                     <p>{address.phone_number}</p>
                                     <div className="customer-inline-actions">
-                                        <button type="button" onClick={() => editAddress(address)}>Edit</button>
-                                        <button type="button" onClick={() => deleteAddress(address)}>Delete</button>
+                                        <button type="button" className="icon-text" onClick={() => editAddress(address)}>
+                                            <AppIcon icon={Pencil} size={13} /> Edit
+                                        </button>
+                                        <button type="button" className="icon-text" onClick={() => deleteAddress(address)}>
+                                            <AppIcon icon={Trash2} size={13} /> Delete
+                                        </button>
                                     </div>
                                 </article>
                             ))}
@@ -619,11 +772,12 @@ function AddressBookPage() {
                     </label>
                     <div className="customer-inline-actions">
                         <button type="submit" disabled={isSaving}>
+                            <AppIcon icon={editingId ? Save : Plus} size={14} />
                             {isSaving ? "Saving..." : editingId ? "Save changes" : "Add address"}
                         </button>
                         {editingId && (
                             <button type="button" className="customer-secondary-button" onClick={resetForm}>
-                                Cancel
+                                <AppIcon icon={X} size={14} /> Cancel
                             </button>
                         )}
                     </div>
@@ -699,13 +853,16 @@ function OrdersPage() {
                                 <span>Payment: {formatStatus(order.payment_status)}</span>
                             </div>
                             <div className="customer-inline-actions">
-                                <Link to={`/account/orders/${order.id}`}>View details & track</Link>
+                                <Link to={`/account/orders/${order.id}`} className="icon-text">
+                                    <AppIcon icon={Truck} size={14} /> View details & track
+                                </Link>
                                 {["pending", "confirmed"].includes(order.order_status) && (
                                     <button
                                         type="button"
                                         disabled={isCancelling === order.id}
                                         onClick={() => cancelOrder(order)}
                                     >
+                                        <AppIcon icon={X} size={14} />
                                         {isCancelling === order.id ? "Cancelling..." : "Cancel order"}
                                     </button>
                                 )}
@@ -717,7 +874,9 @@ function OrdersPage() {
                 <div className="customer-account-state">
                     <h2>No orders yet</h2>
                     <p>Your orders will appear here after checkout.</p>
-                    <Link to="/products">Browse products</Link>
+                    <Link to="/products" className="icon-text">
+                        Browse products <AppIcon icon={ArrowRight} size={14} className="icon-arrow" />
+                    </Link>
                 </div>
             )}
         </CustomerLayout>
@@ -811,7 +970,9 @@ function OrderDetailsPage() {
                             <span>Order total</span>
                             <strong>{formatPrice(order.total_amount)}</strong>
                         </div>
-                        <Link className="customer-primary-link" to="/account/orders">Back to my orders</Link>
+                        <Link className="customer-primary-link icon-text" to="/account/orders">
+                            <AppIcon icon={ArrowLeft} size={14} /> Back to my orders
+                        </Link>
                     </aside>
                 </div>
             ) : null}

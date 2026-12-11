@@ -1,5 +1,16 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+    ArrowUpRight,
+    CornerDownRight,
+    FolderTree,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Save,
+    Trash2,
+} from "lucide-react";
+import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import AdminNavbar from "../navbar/navbar";
 import "./add_category.css";
@@ -235,7 +246,7 @@ function AddCategory() {
                                 setReloadKey((key) => key + 1);
                             }}
                         >
-                            Retry category list
+                            <AppIcon icon={RefreshCw} size={13} /> Retry category list
                         </button>
                     </div>
                 )}
@@ -399,6 +410,7 @@ function AddCategory() {
                                     )
                                 }
                             >
+                                <AppIcon icon={isEditing ? Save : Plus} size={14} />
                                 {isSubmitting
                                     ? isEditing ? "Saving changes..." : "Creating category..."
                                     : isEditing ? "Save changes" : "Create category"}
@@ -416,7 +428,7 @@ function AddCategory() {
                                         : `${categories.length} total`}
                                 </p>
                             </div>
-                            <span aria-hidden="true">◇</span>
+                            <AppIcon icon={FolderTree} size={19} />
                         </div>
 
                         {categoryActionError && (
@@ -447,16 +459,19 @@ function AddCategory() {
                                                 <small>Main</small>
                                                 <button
                                                     type="button"
+                                                    className="icon-text"
                                                     onClick={() => handleEditCategory(category)}
                                                 >
-                                                    Edit
+                                                    <AppIcon icon={Pencil} size={12} /> Edit
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    className="admin-category-delete"
+                                                    className="admin-category-delete icon-text"
+                                                    aria-label={`Delete ${category.name}`}
                                                     onClick={() => handleDeleteCategory(category)}
                                                     disabled={deletingCategoryId === category.id}
                                                 >
+                                                    <AppIcon icon={Trash2} size={12} />
                                                     {deletingCategoryId === category.id ? "Deleting..." : "Delete"}
                                                 </button>
                                             </span>
@@ -469,23 +484,26 @@ function AddCategory() {
                                                         {child.image_url && (
                                                             <img src={child.image_url} alt="" />
                                                         )}
-                                                        <span aria-hidden="true">↳</span>
+                                                        <AppIcon icon={CornerDownRight} size={13} />
                                                         <span>{child.name}</span>
                                                     </span>
                                                     <span className="admin-category-list-item-actions">
                                                         <small>Subcategory</small>
                                                         <button
                                                             type="button"
+                                                            className="icon-text"
                                                             onClick={() => handleEditCategory(child)}
                                                         >
-                                                            Edit
+                                                            <AppIcon icon={Pencil} size={12} /> Edit
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            className="admin-category-delete"
+                                                            className="admin-category-delete icon-text"
+                                                            aria-label={`Delete ${child.name}`}
                                                             onClick={() => handleDeleteCategory(child)}
                                                             disabled={deletingCategoryId === child.id}
                                                         >
+                                                            <AppIcon icon={Trash2} size={12} />
                                                             {deletingCategoryId === child.id ? "Deleting..." : "Delete"}
                                                         </button>
                                                     </span>
@@ -501,7 +519,7 @@ function AddCategory() {
                         )}
 
                         <Link to="/admin/products/add" className="admin-category-product-link">
-                            Add a product <span aria-hidden="true">↗</span>
+                            Add a product <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
                         </Link>
                     </aside>
                 </div>

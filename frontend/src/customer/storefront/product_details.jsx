@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowRight, RefreshCw, ShoppingCart, Zap } from "lucide-react";
 import Navbar from "../../components/Navbar/Navbar";
+import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import { formatPrice, getCategoryLabel } from "./catalog_utils";
 import { useCatalogData } from "./use_catalog_data";
@@ -72,7 +74,9 @@ function ProductDetails() {
                 {catalogError && (
                     <div className="storefront-catalog-error" role="alert">
                         <p>{catalogError}</p>
-                        <button type="button" onClick={retry}>Try again</button>
+                        <button type="button" className="icon-text" onClick={retry}>
+                            <AppIcon icon={RefreshCw} size={14} /> Try again
+                        </button>
                     </div>
                 )}
 
@@ -82,7 +86,9 @@ function ProductDetails() {
                     <div className="storefront-catalog-state">
                         <h2>Product not found</h2>
                         <p>This product may no longer be available.</p>
-                        <Link to="/products">Browse products</Link>
+                        <Link to="/products" className="icon-text">
+                            Browse products <AppIcon icon={ArrowRight} size={14} className="icon-arrow" />
+                        </Link>
                     </div>
                 ) : (
                     <section className="storefront-product-detail">
@@ -157,6 +163,7 @@ function ProductDetails() {
                                     disabled={!validQuantity || isAddingToCart}
                                     onClick={addToCart}
                                 >
+                                    <AppIcon icon={ShoppingCart} size={17} />
                                     {isAddingToCart ? "Adding..." : "Add to cart"}
                                 </button>
                                 <button
@@ -165,6 +172,7 @@ function ProductDetails() {
                                     disabled={!validQuantity}
                                     onClick={buyNow}
                                 >
+                                    <AppIcon icon={Zap} size={17} />
                                     Buy now
                                 </button>
                             </div>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import "./admin_login.css";
 
@@ -132,12 +134,12 @@ function AdminLogin() {
                             disabled={isSubmitting}
                         >
                             {isSubmitting ? "Signing In..." : "Sign In as Admin"}
-                            <span aria-hidden="true">↗</span>
+                            <AppIcon icon={ArrowUpRight} size={17} />
                         </button>
                     </form>
 
-                    <Link to="/" className="admin-back-home">
-                        ← Back to Home
+                    <Link to="/" className="admin-back-home icon-text">
+                        <AppIcon icon={ArrowLeft} size={14} /> Back to Home
                     </Link>
                 </div>
             </section>

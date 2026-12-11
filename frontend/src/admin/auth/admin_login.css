@@ -267,12 +267,11 @@
     opacity: 0.75;
 }
 
-.admin-login-button span {
-    font-size: 18px;
-}
-
 .admin-back-home {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     margin-top: 26px;
     color: var(--admin-muted);
     font-size: 12px;

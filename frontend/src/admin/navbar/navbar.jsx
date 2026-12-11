@@ -1,12 +1,15 @@
 import { useState } from "react";
+import { ClipboardList, LayoutDashboard, Mail, Menu, Package, Tags, X } from "lucide-react";
+import AppIcon from "../../components/AppIcon";
 import { NavLink } from "react-router-dom";
 import "./navbar.css";
 
 const navigationItems = [
-    { label: "Dashboard", to: "/admin/dashboard", end: true },
-    { label: "Orders", to: "/admin/orders" },
-    { label: "Products", to: "/admin/products" },
-    { label: "Categories", to: "/admin/categories/add" },
+    { label: "Dashboard", to: "/admin/dashboard", end: true, icon: LayoutDashboard },
+    { label: "Orders", to: "/admin/orders", icon: ClipboardList },
+    { label: "Messages", to: "/admin/contact-messages", icon: Mail },
+    { label: "Products", to: "/admin/products", icon: Package },
+    { label: "Categories", to: "/admin/categories/add", icon: Tags },
 ];
 
 function AdminNavbar() {
@@ -33,9 +36,7 @@ function AdminNavbar() {
                     aria-controls="admin-navbar-links"
                     onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
                 >
-                    <span />
-                    <span />
-                    <span />
+                    <AppIcon icon={isMenuOpen ? X : Menu} size={20} />
                 </button>
 
                 <nav
@@ -53,6 +54,7 @@ function AdminNavbar() {
                             )}
                             onClick={() => setIsMenuOpen(false)}
                         >
+                            <AppIcon icon={item.icon} size={16} />
                             {item.label}
                         </NavLink>
                     ))}

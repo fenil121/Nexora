@@ -250,6 +250,37 @@
     line-height: 1.5;
 }
 
+.customer-login-success {
+    margin: -8px 0 0;
+    padding: 11px 13px;
+    border: 1px solid #cfe0c8;
+    background: #f3f8f0;
+    color: #43613b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.customer-recovery-link {
+    align-self: center;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--login-brown);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.customer-recovery-link:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.customer-recovery-login {
+    text-decoration: none;
+}
+
 .customer-login-button {
     width: 100%;
     min-height: 54px;
@@ -280,10 +311,6 @@
 .customer-login-button:disabled {
     cursor: wait;
     opacity: 0.75;
-}
-
-.customer-login-button span {
-    font-size: 18px;
 }
 
 .customer-login-divider {
@@ -319,7 +346,10 @@
 }
 
 .customer-back-home {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     margin-top: 26px;
     color: var(--login-muted);
     font-size: 12px;

@@ -283,9 +283,8 @@
     gap: 10px;
 }
 
-.admin-category-list-heading > span {
+.admin-category-list-heading > .nexora-icon {
     color: #b88965;
-    font-size: 20px;
 }
 
 .admin-category-list-panel ul {
@@ -383,8 +382,17 @@
     gap: 8px;
 }
 
-.admin-category-list-child > .admin-category-list-item-label > span[aria-hidden="true"] {
+.admin-category-list-child > .admin-category-list-item-label > .nexora-icon {
     color: #9a765c;
+}
+
+.admin-category-list-item-actions .icon-text {
+    gap: 5px;
+}
+
+.admin-category-list-item-actions button .nexora-icon {
+    width: 12px;
+    height: 12px;
 }
 
 .admin-category-list-empty {

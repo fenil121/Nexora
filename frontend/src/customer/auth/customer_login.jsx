@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowUpRight, UserPlus } from "lucide-react";
+import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import "./customer_login.css";
 
@@ -131,9 +133,9 @@ function CustomerLogin({ expectedRole = "customer" }) {
                                 </label>
 
                                 {!isAdminLogin && (
-                                    <a href="/customer/forgot-password">
+                                    <Link to="/customer/forgot-password">
                                         Forgot Password?
-                                    </a>
+                                    </Link>
                                 )}
                             </div>
 
@@ -178,7 +180,7 @@ function CustomerLogin({ expectedRole = "customer" }) {
                                 : isAdminLogin
                                     ? "Sign In as Admin"
                                     : "Sign In"}
-                            <span aria-hidden="true">↗</span>
+                            <AppIcon icon={ArrowUpRight} size={17} />
                         </button>
                     </form>
 
@@ -190,13 +192,15 @@ function CustomerLogin({ expectedRole = "customer" }) {
 
                             <p className="customer-register-text">
                                 Don't have an account?
-                                <Link to="/customer/register"> Create Account</Link>
+                                <Link to="/customer/register" className="icon-text">
+                                    <AppIcon icon={UserPlus} size={14} /> Create Account
+                                </Link>
                             </p>
                         </>
                     )}
 
-                    <Link to="/" className="customer-back-home">
-                        ← Back to Home
+                    <Link to="/" className="customer-back-home icon-text">
+                        <AppIcon icon={ArrowLeft} size={14} /> Back to Home
                     </Link>
                 </div>
             </section>

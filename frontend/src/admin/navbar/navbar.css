@@ -58,6 +58,7 @@
     height: 100%;
     display: inline-flex;
     align-items: center;
+    gap: 7px;
     color: #756a62;
     font-size: 12px;
     font-weight: 650;
@@ -119,24 +120,10 @@
         cursor: pointer;
     }
 
-    .admin-navbar-menu-toggle span {
-        width: 18px;
-        height: 1.5px;
-        display: block;
-        background: #493324;
-        transition: transform 180ms ease, opacity 180ms ease;
-    }
-
-    .admin-navbar-menu-toggle.is-open span:first-child {
-        transform: translateY(6.5px) rotate(45deg);
-    }
-
-    .admin-navbar-menu-toggle.is-open span:nth-child(2) {
-        opacity: 0;
-    }
-
-    .admin-navbar-menu-toggle.is-open span:last-child {
-        transform: translateY(-6.5px) rotate(-45deg);
+    .admin-navbar-menu-toggle .nexora-icon {
+        width: 20px;
+        height: 20px;
+        color: #493324;
     }
 
     .admin-navbar-links {
