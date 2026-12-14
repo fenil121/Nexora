@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 90
     FRONTEND_URL: str = "http://localhost:5173"
     SHIPPING_CHARGE: Decimal = Decimal("80.00")
-
+    DB_PASSWORD: str
     EMAIL_HOST: str = "smtp.gmail.com"
     EMAIL_PORT: int = 587
     EMAIL_USERNAME: str

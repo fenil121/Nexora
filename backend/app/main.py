@@ -4,15 +4,19 @@ from app.db.database import engine, Base
 from app.core.config import settings
 # Models import
 
-from app.routers import (auth ,
-    admin,
+from app.routers import (auth,
+    admin_auth,
+    admin_categories,
+    admin_contact,
+    admin_dashboard,
+    admin_order,
+    admin_products,
     products,
     categories,
     cart,
     checkout,
     address,
     order,
-    admin_order,
     filter,
     gmail,
     contact
@@ -33,9 +37,13 @@ Base.metadata.create_all(bind=engine)
 
 # Routers
 app.include_router(auth.router)
-app.include_router(admin.router)
+app.include_router(admin_auth.router)
+app.include_router(admin_dashboard.router)
+app.include_router(admin_contact.router)
 app.include_router(products.router)
+app.include_router(admin_products.router)
 app.include_router(categories.router)
+app.include_router(admin_categories.router)
 app.include_router(cart.router)
 app.include_router(checkout.router)
 app.include_router(address.router)
