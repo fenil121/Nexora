@@ -30,7 +30,12 @@ function getErrorMessage(detail, fallback) {
 }
 
 async function requestJson(path, options = {}) {
-    const response = await fetch(`${API_BASE_URL}${path}`, options);
+    const { responseType, ...requestOptions } = options;
+    const response = await fetch(`${API_BASE_URL}${path}`, requestOptions);
+    if (response.ok && responseType === "blob") {
+        return response.blob();
+    }
+
     let result;
 
     try {

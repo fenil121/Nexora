@@ -64,6 +64,14 @@ class Order(Base):
         Numeric(10, 2), default=0, nullable=False
     )
 
+
+    cod_handling_charge: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        default=Decimal("0.00"),
+        server_default="0.00",
+        nullable=False
+    )
+
     discount: Mapped[Decimal] = mapped_column(
         Numeric(10, 2), default=0, nullable=False
     )

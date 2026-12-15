@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardList, LayoutDashboard, Mail, Menu, Package, Tags, X } from "lucide-react";
+import { ClipboardList, CreditCard, LayoutDashboard, Mail, Menu, Package, Tags, X } from "lucide-react";
 import AppIcon from "../../components/AppIcon";
 import { NavLink } from "react-router-dom";
 import "./navbar.css";
@@ -7,6 +7,7 @@ import "./navbar.css";
 const navigationItems = [
     { label: "Dashboard", to: "/admin/dashboard", end: true, icon: LayoutDashboard },
     { label: "Orders", to: "/admin/orders", icon: ClipboardList },
+    { label: "Payments", to: "/admin/payments", icon: CreditCard },
     { label: "Messages", to: "/admin/contact-messages", icon: Mail },
     { label: "Products", to: "/admin/products", icon: Package },
     { label: "Categories", to: "/admin/categories/add", icon: Tags },

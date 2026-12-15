@@ -2,75 +2,125 @@
 import { useEffect, useState } from "react";
 import {
     getStorefrontCategories,
-    getStorefrontProductsByPrice,
-    getStorefrontProductsBySort,
+    getStorefrontProductsPaginated,
 } from "../../services/storefront_service";
 
 export function useCatalogData(
     minPrice = "",
     maxPrice = "",
-    sortBy = "featured"
+    sortBy = "featured",
+    page = 1,
+    search = "",
+    categoryId = null,
 ) {
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [productsErrorState, setProductsErrorState] = useState({
+        requestKey: null,
+        message: "",
+    });
+    const [categoriesError, setCategoriesError] = useState("");
+    const [totalProducts, setTotalProducts] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+    const [debouncedSearch, setDebouncedSearch] = useState(search);
     const [reloadKey, setReloadKey] = useState(0);
+    const requestKey = JSON.stringify([
+        categoryId,
+        debouncedSearch,
+        maxPrice,
+        minPrice,
+        page,
+        reloadKey,
+        sortBy,
+    ]);
+    const [completedRequestKey, setCompletedRequestKey] = useState(null);
+    const isLoading = completedRequestKey !== requestKey;
+    const productsError = productsErrorState.requestKey === requestKey
+        ? productsErrorState.message
+        : "";
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => setDebouncedSearch(search), 250);
+        return () => window.clearTimeout(timer);
+    }, [search]);
 
     useEffect(() => {
         let isCurrentRequest = true;
 
-        const productRequest = sortBy && sortBy !== "featured"
-            ? getStorefrontProductsBySort(sortBy)
-            : getStorefrontProductsByPrice({
-                minPrice,
-                maxPrice,
-                page: 1,
-                limit: 20,
-            });
-
-        Promise.all([
-            productRequest,
-            getStorefrontCategories(),
-        ])
-            .then(([productResults, categoryResults]) => {
+        getStorefrontCategories()
+            .then((categoryResults) => {
                 if (isCurrentRequest) {
-                    setProducts(productResults);
                     setCategories(categoryResults);
-                    setError("");
+                    setCategoriesError("");
                 }
             })
             .catch((requestError) => {
                 if (isCurrentRequest) {
-                    setError(
+                    setCategoriesError(
                         requestError instanceof Error
                             ? requestError.message
-                            : "Unable to load the store catalog."
+                            : "Unable to load store categories."
                     );
-                }
-            })
-            .finally(() => {
-                if (isCurrentRequest) {
-                    setIsLoading(false);
                 }
             });
 
         return () => {
             isCurrentRequest = false;
         };
-    }, [minPrice, maxPrice, sortBy, reloadKey]);
+    }, [reloadKey]);
+
+    useEffect(() => {
+        let isCurrentRequest = true;
+
+        getStorefrontProductsPaginated({
+            minPrice,
+            maxPrice,
+            sortBy,
+            page,
+            limit: 10,
+            search: debouncedSearch,
+            categoryId,
+        })
+            .then((result) => {
+                if (isCurrentRequest) {
+                    setProducts(result.items);
+                    setTotalProducts(result.total);
+                    setTotalPages(result.total_pages);
+                }
+            })
+            .catch((requestError) => {
+                if (isCurrentRequest) {
+                    setProductsErrorState({
+                        requestKey,
+                        message: requestError instanceof Error
+                            ? requestError.message
+                            : "Unable to load the store catalog.",
+                    });
+                }
+            })
+            .finally(() => {
+                if (isCurrentRequest) {
+                    setCompletedRequestKey(requestKey);
+                }
+            });
+
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [categoryId, debouncedSearch, maxPrice, minPrice, page, reloadKey, requestKey, sortBy]);
 
     function retry() {
-        setError("");
-        setIsLoading(true);
+        setCategoriesError("");
         setReloadKey((key) => key + 1);
     }
 
     return {
         categories,
-        error,
+        error: productsError || categoriesError,
         isLoading,
         products,
+        totalPages,
+        totalProducts,
         retry,
     };
 }

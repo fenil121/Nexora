@@ -34,6 +34,29 @@ export function getStorefrontProducts() {
     return requestJson("/products/storefront");
 }
 
+export function getStorefrontProductsPaginated({
+    minPrice,
+    maxPrice,
+    sortBy = "featured",
+    search = "",
+    categoryId = null,
+    page = 1,
+    limit = 10,
+}) {
+    const params = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+        sort_by: sortBy,
+    });
+
+    if (minPrice !== "") params.set("min_price", minPrice);
+    if (maxPrice !== "") params.set("max_price", maxPrice);
+    if (search.trim()) params.set("search", search.trim());
+    if (categoryId !== null) params.set("category_id", String(categoryId));
+
+    return requestJson(`/products/storefront/paginated?${params.toString()}`);
+}
+
 export function getStorefrontCategories() {
     return requestJson("/categories/");
 }

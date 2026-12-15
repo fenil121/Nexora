@@ -1,8 +1,10 @@
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import {
     ArrowDownWideNarrow,
+    ChevronLeft,
+    ChevronRight,
     ListFilter,
     RefreshCw,
     Search,
@@ -22,41 +24,24 @@ function StoreProducts() {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
     const [sortBy, setSortBy] = useState("featured");
-
-    // Price filter and sorting backend thi fetch thase
-    const { categories, error, isLoading, products, retry } =
-        useCatalogData(minPrice, maxPrice, sortBy);
-
+    const [page, setPage] = useState(1);
     const [searchParams, setSearchParams] = useSearchParams();
-    const categoryId = Number(searchParams.get("category"));
+    const categoryId = Number(searchParams.get("category")) || null;
+
+    const {
+        categories,
+        error,
+        isLoading,
+        products,
+        totalPages,
+        totalProducts,
+        retry,
+    } = useCatalogData(minPrice, maxPrice, sortBy, page, search, categoryId);
     const selectedCategory = categories.find((category) => category.id === categoryId);
-
-    const filteredProducts = useMemo(() => {
-        const query = search.trim().toLowerCase();
-        const category = categories.find((item) => item.id === categoryId);
-        const categoryIds = category ? [category.id] : null;
-
-        return products.filter((product) => {
-            const matchesCategory = !categoryIds
-                || categoryIds.includes(product.category_id);
-
-            const categoryName = categories.find(
-                (category) => category.id === product.category_id,
-            );
-
-            const matchesSearch = !query || [
-                product.name,
-                product.brand,
-                product.sku,
-                categoryName ? getCategoryLabel(categoryName, categories) : "",
-            ].some((value) => value?.toLowerCase().includes(query));
-
-            return matchesCategory && matchesSearch;
-        });
-    }, [categories, categoryId, products, search]);
 
     function handleCategoryChange(event) {
         const value = event.target.value;
+        setPage(1);
         setSearchParams(value ? { category: value } : {});
     }
 
@@ -68,7 +53,7 @@ function StoreProducts() {
     }
 
     return (
-        <div className="storefront-catalog-page">
+        <div className="storefront-catalog-page storefront-products-page">
             <Navbar categories={categories} />
             <main className="storefront-catalog-content">
                 <div className="storefront-catalog-breadcrumb">
@@ -105,7 +90,10 @@ function StoreProducts() {
                         <input
                             type="search"
                             value={search}
-                            onChange={(event) => setSearch(event.target.value)}
+                            onChange={(event) => {
+                                setPage(1);
+                                setSearch(event.target.value);
+                            }}
                             placeholder="Product name, brand or SKU"
                         />
                     </label>
@@ -118,7 +106,10 @@ function StoreProducts() {
                             type="number"
                             min="0"
                             value={minPrice}
-                            onChange={(event) => setMinPrice(event.target.value)}
+                            onChange={(event) => {
+                                setPage(1);
+                                setMinPrice(event.target.value);
+                            }}
                             placeholder="Min"
                             aria-label="Minimum price"
                         />
@@ -126,7 +117,10 @@ function StoreProducts() {
                             type="number"
                             min="0"
                             value={maxPrice}
-                            onChange={(event) => setMaxPrice(event.target.value)}
+                            onChange={(event) => {
+                                setPage(1);
+                                setMaxPrice(event.target.value);
+                            }}
                             placeholder="Max"
                             aria-label="Maximum price"
                         />
@@ -136,7 +130,13 @@ function StoreProducts() {
                         <span className="icon-field-label">
                             <AppIcon icon={ArrowDownWideNarrow} size={14} /> Sort by
                         </span>
-                        <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+                        <select
+                            value={sortBy}
+                            onChange={(event) => {
+                                setPage(1);
+                                setSortBy(event.target.value);
+                            }}
+                        >
                             <option value="featured">Featured</option>
                             <option value="price-low-high">Price: low to high</option>
                             <option value="price-high-low">Price: high to low</option>
@@ -156,13 +156,13 @@ function StoreProducts() {
 
                 {isLoading ? (
                     <p className="storefront-catalog-state" role="status">Loading products...</p>
-                ) : filteredProducts.length ? (
+                ) : products.length ? (
                     <>
                         <p className="storefront-catalog-count">
-                            {filteredProducts.length} product{filteredProducts.length === 1 ? "" : "s"}
+                            {totalProducts} product{totalProducts === 1 ? "" : "s"}
                         </p>
                         <div className="storefront-product-grid">
-                            {filteredProducts.map((product) => {
+                            {products.map((product) => {
                                 const category = categories.find(
                                     (item) => item.id === product.category_id,
                                 );
@@ -207,14 +207,35 @@ function StoreProducts() {
                                 );
                             })}
                         </div>
+                        {totalPages > 1 && (
+                            <nav className="storefront-pagination" aria-label="Product pages">
+                                <button
+                                    type="button"
+                                    className="icon-text"
+                                    disabled={page <= 1 || isLoading}
+                                    onClick={() => setPage((current) => Math.max(1, current - 1))}
+                                >
+                                    <AppIcon icon={ChevronLeft} size={15} /> Previous
+                                </button>
+                                <span>Page {page} of {totalPages}</span>
+                                <button
+                                    type="button"
+                                    className="icon-text"
+                                    disabled={page >= totalPages || isLoading}
+                                    onClick={() => setPage((current) => current + 1)}
+                                >
+                                    Next <AppIcon icon={ChevronRight} size={15} />
+                                </button>
+                            </nav>
+                        )}
                     </>
                 ) : (
                     <div className="storefront-catalog-state">
-                        <h2>{products.length ? "No products match your search" : "No products available yet"}</h2>
+                        <h2>{totalProducts ? "No products on this page" : "No products match your filters"}</h2>
                         <p>
-                            {products.length
-                                ? "Try another search or choose a different category."
-                                : "Please check back soon for new products."}
+                            {totalProducts
+                                ? "Choose another page to continue browsing."
+                                : "Try changing the search, category or price range."}
                         </p>
                     </div>
                 )}

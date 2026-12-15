@@ -75,6 +75,35 @@ class Product(Base):
         nullable=True
     )
 
+    # New product attributes
+    material: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    color: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    style: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    gender: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True
+    )
+
+    # Multiple sizes can be stored
+    sizes: Mapped[list[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False
+    )
+
+    # Other custom specifications
     specifications: Mapped[dict[str, Any]] = mapped_column(
         JSON,
         default=dict,

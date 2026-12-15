@@ -10,7 +10,12 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 120
     REFRESH_TOKEN_EXPIRE_DAYS: int = 90
     FRONTEND_URL: str = "http://localhost:5173"
+    
+    
+    
     SHIPPING_CHARGE: Decimal = Decimal("80.00")
+    COD_HANDLING_CHARGE: Decimal = Decimal("25.00")
+
     DB_PASSWORD: str
     EMAIL_HOST: str = "smtp.gmail.com"
     EMAIL_PORT: int = 587

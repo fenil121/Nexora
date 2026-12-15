@@ -8,7 +8,11 @@ from typing import Literal
 # Order place karva mate input
 class OrderCreate(BaseModel):
     address_id: int = Field(gt=0)
-    payment_method: str = Field(default="cod", max_length=30)
+    payment_method: str = Field(
+        default="cod",
+        pattern="^(cod|online)$"
+    )
+
 
     # Buy Now mate optional fields
     buy_now_product_id: int | None = Field(default=None, gt=0)
@@ -41,6 +45,7 @@ class OrderOut(BaseModel):
     # Price details
     subtotal: Decimal
     shipping_charge: Decimal
+    cod_handling_charge: Decimal
     discount: Decimal
     total_amount: Decimal
 

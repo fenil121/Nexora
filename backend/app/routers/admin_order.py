@@ -33,24 +33,6 @@ def get_all_orders(
 
 
 
-@router.get("/{order_id}", response_model=OrderOut)
-def get_admin_order_details(
-    order_id: int,
-    admin: User = Depends(require_admin),
-    db: Session = Depends(get_db)
-):
-    order = db.query(Order).filter(
-        Order.id == order_id
-    ).first()
-
-    if not order:
-        raise HTTPException(
-            status_code=404,
-            detail="Order not found."
-        )
-
-    return order
-
 @router.put("/{order_id}/status", response_model=OrderOut)
 def update_order_status(
     order_id: int,
@@ -91,6 +73,13 @@ def update_order_status(
         )
 
     order.order_status = data.order_status
+
+# COD order delivered thay tyare payment paid karo
+    if (
+        order.order_status == "delivered"
+        and order.payment_method == "cod"
+    ):
+        order.payment_status = "paid"
 
     db.commit()
     db.refresh(order)
@@ -170,3 +159,22 @@ def search_orders(
     )
 
     return orders
+
+
+@router.get("/{order_id}", response_model=OrderOut)
+def get_admin_order_details(
+    order_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    order = db.query(Order).filter(
+        Order.id == order_id
+    ).first()
+
+    if not order:
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found."
+        )
+
+    return order

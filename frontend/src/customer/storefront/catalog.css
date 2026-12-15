@@ -74,6 +74,20 @@
     background: #fff;
 }
 
+.storefront-products-page .storefront-catalog-toolbar {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.9fr) minmax(230px, 1.6fr) minmax(220px, 1.3fr) minmax(150px, 0.8fr);
+    align-items: end;
+}
+
+.storefront-products-page .storefront-catalog-filter,
+.storefront-products-page .storefront-sort-filter,
+.storefront-products-page .storefront-catalog-search,
+.storefront-products-page .storefront-price-range {
+    width: auto;
+    min-width: 0;
+}
+
 .storefront-catalog-filter,
 .storefront-catalog-search {
     display: grid;
@@ -165,9 +179,42 @@
     gap: 28px 20px;
 }
 
+.storefront-products-page .storefront-product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .storefront-product-card {
     min-width: 0;
     background: #fff;
+}
+
+.storefront-products-page .storefront-pagination {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    color: #81776f;
+    font-size: 11px;
+}
+
+.storefront-products-page .storefront-pagination button {
+    min-height: 38px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #e4ddd6;
+    background: #fff;
+    color: #6f4e37;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.storefront-products-page .storefront-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .storefront-product-image {
@@ -591,6 +638,36 @@
 
     .storefront-product-detail-info {
         padding-top: 0;
+    }
+}
+
+@media (max-width: 1000px) {
+    .storefront-products-page .storefront-catalog-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .storefront-products-page .storefront-catalog-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1100px) {
+    .storefront-products-page .storefront-product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .storefront-products-page .storefront-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .storefront-products-page .storefront-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 

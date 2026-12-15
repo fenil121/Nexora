@@ -47,3 +47,13 @@ class CartOut(BaseModel):
 class BuyNowRequest(BaseModel):
     product_id: int = Field(gt=0)
     quantity: int = Field(default=1, ge=1)
+    payment_method: str = Field(
+        default="cod",
+        pattern="^(cod|online)$"
+    )
+
+class CartCheckoutRequest(BaseModel):
+    payment_method: str = Field(
+        default="cod",
+        pattern="^(cod|online)$"
+    )    

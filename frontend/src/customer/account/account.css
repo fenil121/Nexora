@@ -340,6 +340,30 @@
     font-size: 11px;
 }
 
+.customer-payment-history-summary {
+    margin-bottom: 16px;
+}
+
+.customer-payment-history-summary h2 {
+    margin: 0 0 11px;
+    color: #493324;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 400;
+}
+
+.customer-payment-history-summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #81776f;
+    font-size: 11px;
+}
+
+.customer-payment-history-summary strong {
+    color: #493324;
+}
+
 .customer-payment-note strong {
     color: #493324;
 }

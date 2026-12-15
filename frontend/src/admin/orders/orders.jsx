@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ListFilter, RefreshCw, Search } from "lucide-react";
 import AppIcon from "../../components/AppIcon";
@@ -14,6 +14,7 @@ const nextOrderStatuses = {
     out_for_delivery: ["delivered"],
     delivered: ["returned"],
 };
+const orderPageSize = 10;
 
 function formatStatus(status = "") {
     return status
@@ -87,44 +88,79 @@ function AdminOrdersContent() {
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(true);
     const [reloadKey, setReloadKey] = useState(0);
+    const [page, setPage] = useState(1);
+    const [hasNextPage, setHasNextPage] = useState(false);
+    const [usesServerPagination, setUsesServerPagination] = useState(true);
+    const requestSequence = useRef(0);
 
     const loadOrders = useCallback(async () => {
+        const requestId = ++requestSequence.current;
+        const searchTerm = search.trim();
+        const hasStatusFilter = Boolean(orderStatus || paymentStatus);
+        const usePagedEndpoint = !searchTerm && !hasStatusFilter;
+        setIsLoading(true);
+        setError("");
+
         try {
-            setOrders(await adminApiRequest("/admin/orders/"));
+            let result;
+            if (searchTerm) {
+                const params = new URLSearchParams({ search: searchTerm });
+                result = await adminApiRequest(`/admin/orders/search?${params.toString()}`);
+                result = result.filter((order) => (
+                    (!orderStatus || order.order_status === orderStatus)
+                    && (!paymentStatus || order.payment_status === paymentStatus)
+                ));
+            } else if (hasStatusFilter) {
+                const params = new URLSearchParams();
+                if (orderStatus) params.set("order_status", orderStatus);
+                if (paymentStatus) params.set("payment_status", paymentStatus);
+                result = await adminApiRequest(`/admin/orders/filter?${params.toString()}`);
+            } else {
+                const params = new URLSearchParams({
+                    page: String(page),
+                    limit: String(orderPageSize),
+                });
+                result = await adminApiRequest(`/admin/orders/paginated?${params.toString()}`);
+            }
+
+            if (requestId !== requestSequence.current) return;
+            setOrders(result);
+            setUsesServerPagination(usePagedEndpoint);
+            if (usePagedEndpoint) {
+                const params = new URLSearchParams({
+                    page: String(page + 1),
+                    limit: String(orderPageSize),
+                });
+                const nextPage = result.length === orderPageSize
+                    ? await adminApiRequest(`/admin/orders/paginated?${params.toString()}`)
+                    : [];
+                if (requestId !== requestSequence.current) return;
+                setHasNextPage(nextPage.length > 0);
+            } else {
+                setHasNextPage(Math.ceil(result.length / orderPageSize) > page);
+            }
         } catch (requestError) {
+            if (requestId !== requestSequence.current) return;
             setError(requestError instanceof Error ? requestError.message : "Unable to load orders.");
         } finally {
-            setIsLoading(false);
+            if (requestId === requestSequence.current) {
+                setIsLoading(false);
+            }
         }
-    }, [adminApiRequest]);
+    }, [adminApiRequest, orderStatus, page, paymentStatus, search]);
 
     useEffect(() => {
         loadOrders();
     }, [loadOrders, reloadKey]);
 
-    const orderStatuses = useMemo(
-        () => [...new Set(orders.map((order) => order.order_status))].sort(),
-        [orders],
+    const orderStatuses = ["pending", "confirmed", "processing", "shipped", "out_for_delivery", "delivered", "returned", "cancelled"];
+    const paymentStatuses = ["pending", "paid"];
+    const pageOrders = useMemo(
+        () => usesServerPagination
+            ? orders
+            : orders.slice((page - 1) * orderPageSize, page * orderPageSize),
+        [orders, page, usesServerPagination],
     );
-    const paymentStatuses = useMemo(
-        () => [...new Set(orders.map((order) => order.payment_status))].sort(),
-        [orders],
-    );
-    const filteredOrders = useMemo(() => {
-        const query = search.trim().toLowerCase();
-        return orders.filter((order) => {
-            const matchesSearch = !query || [
-                order.order_number,
-                order.full_name,
-                order.phone_number,
-                order.city,
-                order.pincode,
-            ].some((value) => value?.toLowerCase().includes(query));
-            return matchesSearch
-                && (!orderStatus || order.order_status === orderStatus)
-                && (!paymentStatus || order.payment_status === paymentStatus);
-        });
-    }, [orders, orderStatus, paymentStatus, search]);
 
     return (
         <div className="admin-orders-page">
@@ -141,7 +177,9 @@ function AdminOrdersContent() {
                         <h1>Orders</h1>
                         <p>Review orders and update their fulfilment status.</p>
                     </div>
-                    <strong>{isLoading ? "—" : orders.length} total</strong>
+                    <strong>
+                        {isLoading ? "—" : usesServerPagination ? `Page ${page}` : `${orders.length} total`}
+                    </strong>
                 </header>
 
                 {error && (
@@ -170,15 +208,24 @@ function AdminOrdersContent() {
                             <input
                                 type="search"
                                 value={search}
-                                onChange={(event) => setSearch(event.target.value)}
-                                placeholder="Order number, customer or phone"
+                                onChange={(event) => {
+                                    setPage(1);
+                                    setSearch(event.target.value);
+                                }}
+                                placeholder="Order number or customer email"
                             />
                         </label>
                         <label>
                             <span className="icon-field-label">
                                 <AppIcon icon={ListFilter} size={14} /> Order status
                             </span>
-                            <select value={orderStatus} onChange={(event) => setOrderStatus(event.target.value)}>
+                            <select
+                                value={orderStatus}
+                                onChange={(event) => {
+                                    setPage(1);
+                                    setOrderStatus(event.target.value);
+                                }}
+                            >
                                 <option value="">All statuses</option>
                                 {orderStatuses.map((value) => (
                                     <option key={value} value={value}>{formatStatus(value)}</option>
@@ -189,7 +236,13 @@ function AdminOrdersContent() {
                             <span className="icon-field-label">
                                 <AppIcon icon={ListFilter} size={14} /> Payment status
                             </span>
-                            <select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)}>
+                            <select
+                                value={paymentStatus}
+                                onChange={(event) => {
+                                    setPage(1);
+                                    setPaymentStatus(event.target.value);
+                                }}
+                            >
                                 <option value="">All payment statuses</option>
                                 {paymentStatuses.map((value) => (
                                     <option key={value} value={value}>{formatStatus(value)}</option>
@@ -200,7 +253,7 @@ function AdminOrdersContent() {
 
                     {isLoading ? (
                         <p className="admin-orders-state" role="status">Loading orders...</p>
-                    ) : error ? null : !filteredOrders.length ? (
+                    ) : error ? null : !pageOrders.length ? (
                         <p className="admin-orders-state">
                             {orders.length ? "No orders match these filters." : "No orders have been placed yet."}
                         </p>
@@ -219,7 +272,7 @@ function AdminOrdersContent() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {filteredOrders.map((order) => (
+                                    {pageOrders.map((order) => (
                                         <tr key={order.id}>
                                             <td><strong>{order.order_number}</strong></td>
                                             <td>{order.full_name}<small>{order.phone_number}</small></td>
@@ -239,6 +292,27 @@ function AdminOrdersContent() {
                                     ))}
                                 </tbody>
                             </table>
+                        </div>
+                    )}
+                    {!isLoading && !error && (orders.length > 0 || page > 1) && (
+                        <div className="admin-orders-pagination" aria-label="Order pages">
+                            <button
+                                type="button"
+                                className="icon-text"
+                                disabled={page <= 1}
+                                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                            >
+                                <AppIcon icon={ArrowLeft} size={14} /> Previous
+                            </button>
+                            <span>Page {page}</span>
+                            <button
+                                type="button"
+                                className="icon-text"
+                                disabled={!hasNextPage}
+                                onClick={() => setPage((current) => current + 1)}
+                            >
+                                Next <AppIcon icon={ArrowRight} size={14} />
+                            </button>
                         </div>
                     )}
                 </section>

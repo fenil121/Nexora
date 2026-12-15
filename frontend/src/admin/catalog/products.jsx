@@ -168,7 +168,7 @@ function AdminProducts() {
                         <h1>Products</h1>
                         <p>Manage your store’s product catalog.</p>
                     </div>
-                    <Link to="/products/add_product" className="admin-products-primary">
+                    <Link to="/admin/products/add" className="admin-products-primary">
                         <AppIcon icon={Plus} size={16} /> Add product
                     </Link>
                 </section>

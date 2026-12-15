@@ -55,10 +55,18 @@ def place_order(
             )
 
         # 2. Check payment method
-        if data.payment_method.lower() != "cod":
+        payment_method = data.payment_method.lower()
+
+        if payment_method == "cod":
+            cod_handling_charge = Decimal("25.00")
+
+        elif payment_method == "online":
+            cod_handling_charge = Decimal("0.00")
+
+        else:
             raise HTTPException(
                 status_code=400,
-                detail="Only Cash on Delivery is currently available."
+                detail="Invalid payment method."
             )
 
         # 3. Get products from Buy Now or Cart
@@ -127,11 +135,14 @@ def place_order(
 
             subtotal += product.selling_price * quantity
 
-        shipping_charge = settings.SHIPPING_CHARGE
+        shipping_charge = Decimal(str(settings.SHIPPING_CHARGE))
         discount = Decimal("0.00")
 
         total_amount = (
-            subtotal + shipping_charge - discount
+            subtotal
+            + shipping_charge
+            + cod_handling_charge
+            - discount
         )
 
         # 5. Generate unique order number
@@ -147,11 +158,12 @@ def place_order(
             address_id=address.id,
 
             order_status="pending",
-            payment_method="cod",
+            payment_method=payment_method,
             payment_status="pending",
 
             subtotal=subtotal,
             shipping_charge=shipping_charge,
+            cod_handling_charge=cod_handling_charge,
             discount=discount,
             total_amount=total_amount,
 
@@ -332,3 +344,82 @@ def track_order(
         "payment_status": order.payment_status,
         "created_at": order.created_at
     }
+
+
+@router.post("/{order_id}/payment")
+def online_payment(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    order = (
+        db.query(Order)
+        .filter(
+            Order.id == order_id,
+            Order.user_id == current_user.id
+        )
+        .first()
+    )
+
+    if not order:
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found"
+        )
+
+    if order.payment_method != "online":
+        raise HTTPException(
+            status_code=400,
+            detail="This order is not an online payment order"
+        )
+
+    if order.payment_status == "paid":
+        raise HTTPException(
+            status_code=400,
+            detail="Payment already completed"
+        )
+
+    if order.order_status == "cancelled":
+        raise HTTPException(
+            status_code=400,
+            detail="Cancelled order cannot be paid"
+        )
+
+    # Demo payment only - no real money is deducted
+    order.payment_status = "paid"
+
+    db.commit()
+    db.refresh(order)
+
+    return {
+        "message": "Payment successful",
+        "order_id": order.id,
+        "payment_status": order.payment_status
+    }
+
+@router.get("/payment-history")
+def get_payment_history(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    payments = (
+        db.query(Order)
+        .filter(Order.user_id == current_user.id)
+        .order_by(Order.created_at.desc())
+        .all()
+    )
+
+    return [
+        {
+            "order_id": order.id,
+            "order_number": order.order_number,
+            "payment_method": order.payment_method,
+            "payment_status": order.payment_status,
+            "subtotal": order.subtotal,
+            "shipping_charge": order.shipping_charge,
+            "cod_handling_charge": order.cod_handling_charge,
+            "total_amount": order.total_amount,
+            "created_at": order.created_at
+        }
+        for order in payments
+    ]

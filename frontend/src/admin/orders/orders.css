@@ -197,6 +197,36 @@
     text-align: center;
 }
 
+.admin-orders-pagination {
+    padding: 14px 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    border-top: 1px solid var(--orders-border);
+    color: var(--orders-muted);
+    font-size: 11px;
+}
+
+.admin-orders-pagination button {
+    min-height: 34px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--orders-border);
+    background: #fff;
+    color: var(--orders-brown);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-orders-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .admin-orders-error,
 .admin-orders-success {
     margin-bottom: 17px;

@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Query, Session
 
 from app.core.dependencies import require_admin
 from app.db.database import get_db
 from app.models.category import Category
 from app.models.product import Product
 from app.models.user import User
+from app.models.order import Order
 
 
 router = APIRouter(prefix="/admin", tags=["Admin Dashboard"])
@@ -39,3 +40,4 @@ def admin_dashboard(
             "total_products": total_products,
         },
     }
+

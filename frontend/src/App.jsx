@@ -12,13 +12,15 @@ import {
     OrdersPage,
     ProfilePage,
     SettingsPage,
-} from "./customer/account/account";
+} from "./customer/Account";
 import CustomerLogin from "./customer/auth/customer_login";
 import CustomerForgotPassword from "./customer/auth/customer_forgot_password";
 import CustomerRegister from "./customer/auth/customer_register";
 import AdminLogin from "./admin/auth/admin_login";
 import AdminDashboard from "./admin/dashboard/dashboard";
 import { AdminOrderDetailsPage, AdminOrdersPage } from "./admin/orders/orders";
+import AdminPaymentsPage from "./admin/payments/payments";
+import PaymentDetailsPage from "./admin/payments/PaymentDetailsPage";
 import AdminProducts from "./admin/catalog/products";
 import AddProduct from "./admin/catalog/add_product";
 import AddCategory from "./admin/catalog/add_category";
@@ -74,6 +76,8 @@ function App() {
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />
                     <Route path="/admin/orders" element={<AdminOrdersPage />} />
                     <Route path="/admin/orders/:orderId" element={<AdminOrderDetailsPage />} />
+                    <Route path="/admin/payments" element={<AdminPaymentsPage />} />
+                    <Route path="/admin/payments/:orderId" element={<PaymentDetailsPage />} />
                     <Route path="/admin/contact-messages" element={<ContactMessages />} />
                     <Route path="/admin/contact-messages/:messageId" element={<ContactDetails />} />
                     <Route path="/admin/products" element={<AdminProducts />} />
