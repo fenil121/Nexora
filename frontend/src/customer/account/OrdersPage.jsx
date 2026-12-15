@@ -4,7 +4,7 @@ import { ArrowRight, Truck, X } from "lucide-react";
 import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import { formatPrice } from "../storefront/catalog_utils";
-import { CustomerLayout, AccountLinks, RequestError, formatStatus } from "./AccountShared";
+import { CustomerLayout, RequestError, formatStatus } from "./AccountShared";
 
 
 function OrdersPage() {
@@ -68,7 +68,6 @@ function OrdersPage() {
 
     return (
         <CustomerLayout title="My orders">
-            <AccountLinks />
             <RequestError message={error} onRetry={retryOrders} />
             {paymentHistoryError && (
                 <p className="customer-account-error" role="alert">{paymentHistoryError}</p>

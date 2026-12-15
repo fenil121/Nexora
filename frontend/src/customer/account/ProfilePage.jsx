@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LogOut, Pencil, Save, X } from "lucide-react";
 import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
-import { CustomerLayout, AccountLinks, RequestError } from "./AccountShared";
+import { CustomerLayout, RequestError } from "./AccountShared";
 
 
 function ProfilePage() {
@@ -95,7 +95,6 @@ function ProfilePage() {
 
     return (
         <CustomerLayout title="My profile">
-            <AccountLinks />
             <RequestError message={error} onRetry={retryProfile} />
             {isLoading ? (
                 <p className="customer-account-state" role="status">Loading profile...</p>

@@ -29,16 +29,6 @@
     font-weight: 400;
 }
 
-.customer-account-links {
-    margin-bottom: 22px;
-    padding: 12px 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    border-bottom: 1px solid #e9e3dd;
-}
-
-.customer-account-links a,
 .customer-panel-heading a,
 .customer-account-state a,
 .customer-cart-item-info > a {
@@ -48,16 +38,6 @@
     text-decoration: none;
 }
 
-.customer-account-links a {
-    align-items: center;
-    color: #6f4e37;
-}
-
-.customer-account-links a:hover .nexora-icon {
-    color: #493324;
-}
-
-.customer-account-links a:hover,
 .customer-panel-heading a:hover,
 .customer-account-state a:hover,
 .customer-cart-item-info > a:hover {
@@ -712,14 +692,6 @@
 
     .customer-account-panel {
         padding: 15px;
-    }
-
-    .customer-account-links {
-        gap: 12px;
-    }
-
-    .customer-account-links a {
-        font-size: 10px;
     }
 
     .customer-address-fields {

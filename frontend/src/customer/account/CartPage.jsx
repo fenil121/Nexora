@@ -15,7 +15,6 @@ import { notifyCartUpdated } from "../../services/cart_events";
 
 import {
     CustomerLayout,
-    AccountLinks,
     RequestError,
 } from "./AccountShared";
 
@@ -117,8 +116,6 @@ function CartPage() {
 
     return (
         <CustomerLayout title="Your cart">
-            <AccountLinks />
-
             <RequestError
                 message={error}
                 onRetry={retryCart}

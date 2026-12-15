@@ -1,7 +1,4 @@
-import { Link } from "react-router-dom";
-import {
-    RefreshCw, UserRound, Settings, MapPin, PackageCheck, ShoppingCart, CreditCard
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import Navbar from "../../components/Navbar/Navbar";
 import AppIcon from "../../components/AppIcon";
 
@@ -59,19 +56,6 @@ export function RequestError({ message, onRetry }) {
                 </button>
             )}
         </div>
-    );
-}
-
-export function AccountLinks() {
-    return (
-        <nav className="customer-account-links" aria-label="Account navigation">
-            <Link to="/account" className="icon-text"><AppIcon icon={UserRound} size={14} /> Profile</Link>
-            <Link to="/account/settings" className="icon-text"><AppIcon icon={Settings} size={14} /> Settings</Link>
-            <Link to="/account/addresses" className="icon-text"><AppIcon icon={MapPin} size={14} /> Addresses</Link>
-            <Link to="/account/orders" className="icon-text"><AppIcon icon={PackageCheck} size={14} /> My orders</Link>
-            <Link to="/cart" className="icon-text"><AppIcon icon={ShoppingCart} size={14} /> Cart</Link>
-            <Link to="/checkout" className="icon-text"><AppIcon icon={CreditCard} size={14} /> Checkout</Link>
-        </nav>
     );
 }
 

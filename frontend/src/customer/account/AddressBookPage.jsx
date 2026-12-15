@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
-import { CustomerLayout, AccountLinks, RequestError, addressFields, emptyAddress } from "./AccountShared";
+import { CustomerLayout, RequestError, addressFields, emptyAddress } from "./AccountShared";
 
 
 function AddressBookPage() {
@@ -100,7 +100,6 @@ function AddressBookPage() {
 
     return (
         <CustomerLayout title="Your addresses">
-            <AccountLinks />
             <RequestError message={error} onRetry={retryAddresses} />
             {message && <p className="customer-account-success" role="status">{message}</p>}
             <div className="customer-account-columns">

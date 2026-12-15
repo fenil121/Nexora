@@ -1,14 +1,19 @@
 
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
+    ArrowRight,
     ArrowUpRight,
-    MoveRight,
-    RefreshCw,
+    BadgeCheck,
+    Heart,
+    Leaf,
+    PackageCheck,
     ShieldCheck,
     Sparkles,
+    Truck,
 } from "lucide-react";
+
 import Navbar from "../../components/Navbar/Navbar";
-import AppIcon from "../../components/AppIcon";
 import {
     formatPrice,
     getCategoryDestination,
@@ -16,336 +21,448 @@ import {
     getCategoryLabel,
 } from "../storefront/catalog_utils";
 import { useCatalogData } from "../storefront/use_catalog_data";
+
 import "./landing.css";
 
-function Landing() {
-    const { categories, error, isLoading, products, retry } = useCatalogData();
-    const mainCategories = categories.filter((category) => category.parent_id === null);
-    const featuredProducts = [
-        ...products.filter((product) => product.is_featured),
-        ...products.filter((product) => !product.is_featured),
-    ].slice(0, 4);
+const benefits = [
+    { icon: Truck, title: "Reliable Delivery", text: "Delivered with care" },
+    { icon: ShieldCheck, title: "Secure Shopping", text: "Safe and easy checkout" },
+    { icon: BadgeCheck, title: "Quality First", text: "Selected with purpose" },
+    { icon: Heart, title: "Made for You", text: "A thoughtful experience" },
+];
+
+const occasions = [
+    { icon: "✦", title: "Everyday" },
+    { icon: "♡", title: "For Someone" },
+    { icon: "✧", title: "Celebrations" },
+    { icon: "❀", title: "Something Special" },
+    { icon: "⌂", title: "For Your Space" },
+    { icon: "◇", title: "Just Because" },
+];
+
+export default function NewLanding() {
+    const {
+        categories = [],
+        products = [],
+        error,
+        isLoading,
+        retry,
+    } = useCatalogData();
+
+    const parentCategories = useMemo(
+        () => categories.filter((item) => !item.parent_id).slice(0, 4),
+        [categories]
+    );
+
+    const featuredProducts = useMemo(() => {
+        const featured = products.filter((item) => item.is_featured);
+        return (featured.length ? featured : products).slice(0, 4);
+    }, [products]);
+
+    const heroCategory = parentCategories[0];
 
     return (
-        <div className="landing-page">
-            <Navbar categories={categories} />
+        <div className="nexora-new-home">
+
+            {/* EXISTING NEXORA NAVBAR */}
+            <Navbar />
 
             <main>
+
                 {/* HERO SECTION */}
-                <section className="hero-section">
-                    <div className="hero-container">
-                        <div className="hero-content">
-                            <span className="hero-eyebrow">
-                                <span className="eyebrow-line"></span>
-                                THE NEXORA EXPERIENCE
+                <section className="nh-hero-wrap">
+                    <div className="nh-hero">
+
+                        <div className="nh-hero-copy">
+                            <span className="nh-eyebrow">
+                                <Sparkles size={14} />
+                                THE NEXORA EDIT
                             </span>
 
                             <h1>
-                                Discover more.
+                                Find your
+                                <span> everyday</span>
                                 <br />
-                                <span>Live better.</span>
+                                kind of beautiful.
                             </h1>
 
-                            <p className="hero-description">
-                                A thoughtfully selected collection of fashion,
-                                technology and everyday essentials.
-                                Find what you love, all in one place.
+                            <p>
+                                Discover thoughtful finds, timeless essentials
+                                and little details that make every day special.
                             </p>
 
-                            <div className="hero-actions">
-                                <Link to="/products" className="hero-primary-btn">
-                                    Explore Collection <AppIcon icon={ArrowUpRight} size={17} className="icon-arrow" />
+                            <div className="nh-hero-actions">
+                                <Link to="/products" className="nh-primary-btn">
+                                    Explore Collection
+                                    <ArrowUpRight size={17} />
                                 </Link>
 
-                                <a href="#categories" className="hero-secondary-btn">
-                                    Discover Categories
-                                </a>
-                            </div>
-
-                            <div className="hero-note">
-                                <AppIcon icon={Sparkles} size={17} className="hero-note-icon" />
-                                <span>Curated products. Better everyday living.</span>
-                            </div>
-                        </div>
-
-                        <div className="hero-image-area">
-                            <div className="hero-image-backdrop"></div>
-
-                            <img
-                                className="hero-main-image"
-                                src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200"
-                                alt="Modern fashion and lifestyle shopping collection"
-                            />
-
-                            <div className="hero-image-label">
-                                <span className="label-small">CURATED FOR YOU</span>
-                                <strong>Find your next favourite.</strong>
-                                <Link to="/products" className="icon-text">
-                                    Shop the collection <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
+                                <Link to="/categories" className="nh-text-link">
+                                    Browse Categories
+                                    <ArrowRight size={16} />
                                 </Link>
                             </div>
 
-                            <div className="hero-floating-number">
-                                <span>01</span>
-                                <div></div>
-                                <span>03</span>
+                            <div className="nh-hero-note">
+                                <span />
+                                Curated with care. Chosen for you.
                             </div>
                         </div>
-                    </div>
 
-                    <div className="hero-bottom-line">
-                        <span>STYLE</span>
-                        <span>QUALITY</span>
-                        <span>EVERYDAY ESSENTIALS</span>
+                        <div className="nh-hero-art">
+                            <div className="nh-hero-orbit" />
+
+                            <div className="nh-hero-image-frame">
+                                {heroCategory && getCategoryImage(heroCategory) ? (
+                                    <img
+                                        src={getCategoryImage(heroCategory)}
+                                        alt={getCategoryLabel(heroCategory)}
+                                    />
+                                ) : (
+                                    <div className="nh-image-placeholder">
+                                        <Sparkles size={45} />
+                                        NEXORA
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="nh-floating-card nh-floating-top">
+                                <span className="nh-floating-icon">
+                                    <Leaf size={18} />
+                                </span>
+                                <span>
+                                    <strong>Curated Finds</strong>
+                                    <small>Made to inspire</small>
+                                </span>
+                            </div>
+
+                            <div className="nh-floating-card nh-floating-bottom">
+                                <span className="nh-floating-number">01</span>
+                                <span>
+                                    <strong>The New Edit</strong>
+                                    <small>Explore what you love</small>
+                                </span>
+                                <ArrowUpRight size={18} />
+                            </div>
+
+                            <span className="nh-hero-spark">✳</span>
+                        </div>
                     </div>
                 </section>
 
                 {/* BENEFITS */}
-                <section className="benefits-section">
-                    <div className="benefit-item">
-                        <span className="benefit-icon"><AppIcon icon={Sparkles} size={19} /></span>
-                        <div>
-                            <h3>Carefully Selected</h3>
-                            <p>Products worth discovering</p>
+                <section className="nh-benefits">
+                    {benefits.map(({ icon: Icon, title, text }) => (
+                        <div className="nh-benefit" key={title}>
+                            <span className="nh-benefit-icon">
+                                <Icon size={21} />
+                            </span>
+                            <span>
+                                <strong>{title}</strong>
+                                <small>{text}</small>
+                            </span>
                         </div>
-                    </div>
-
-                    <div className="benefit-item">
-                        <span className="benefit-icon"><AppIcon icon={ShieldCheck} size={19} /></span>
-                        <div>
-                            <h3>Secure Shopping</h3>
-                            <p>A safe shopping experience</p>
-                        </div>
-                    </div>
-
-                    <div className="benefit-item">
-                        <span className="benefit-icon"><AppIcon icon={MoveRight} size={19} /></span>
-                        <div>
-                            <h3>Easy Experience</h3>
-                            <p>Simple from start to finish</p>
-                        </div>
-                    </div>
+                    ))}
                 </section>
 
-                {error && (
-                    <div className="landing-catalog-error" role="alert">
-                        <p>{error}</p>
-                        <button type="button" className="icon-text" onClick={retry}>
-                            <AppIcon icon={RefreshCw} size={14} /> Try again
-                        </button>
-                    </div>
-                )}
-
-                {/* CATEGORIES */}
-                <section className="categories-section" id="categories">
-                    <div className="section-top">
+                {/* COLLECTIONS */}
+                <section className="nh-section">
+                    <div className="nh-section-heading">
                         <div>
-                            <span className="section-eyebrow">EXPLORE OUR WORLD</span>
-                            <h2>Shop by category<span>.</span></h2>
-                            <p>Good finds for every part of your everyday life.</p>
+                            <span className="nh-eyebrow">A WORLD OF DISCOVERY</span>
+                            <h2>
+                                Shop our <em>collections.</em>
+                            </h2>
                         </div>
 
-                        <Link to="/categories" className="section-link">
-                            View all categories <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
+                        <Link to="/categories" className="nh-outline-btn">
+                            View All <ArrowUpRight size={16} />
                         </Link>
                     </div>
 
-                    {isLoading ? (
-                        <p className="landing-catalog-state" role="status">Loading categories...</p>
-                    ) : mainCategories.length ? (
-                        <div className="category-grid">
-                            {mainCategories.map((category, index) => {
-                                const subcategories = categories.filter(
-                                    (item) => item.parent_id === category.id,
-                                );
-                                return (
-                                    <div className="landing-category-group" key={category.id}>
-                                        <Link
-                                            id={`category-${category.slug}`}
-                                            to={getCategoryDestination(category, categories)}
-                                            className="category-card"
-                                        >
-                                            <img src={getCategoryImage(category)} alt="" loading="lazy" />
-                                            <div className="category-overlay" />
-                                            <div className="category-content">
-                                                <span>{String(index + 1).padStart(2, "0")} / CATEGORY</span>
-                                                <h3>{category.name}</h3>
-                                                <p>
-                                                    {subcategories.length
-                                                        ? `${subcategories.length} subcategor${subcategories.length === 1 ? "y" : "ies"}`
-                                                        : "Discover this collection."}
-                                                </p>
+                    {error ? (
+                        <div className="nh-state-message">
+                            Unable to load collections.
+                            <button onClick={retry}>Try Again</button>
+                        </div>
+                    ) : isLoading ? (
+                        <div className="nh-collection-grid">
+                            {[1, 2, 3, 4].map((item) => (
+                                <div className="nh-skeleton" key={item} />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="nh-collection-grid">
+                            {parentCategories.map((category, index) => (
+                                <Link
+                                    to={getCategoryDestination(category)}
+                                    className="nh-collection-card"
+                                    key={category.id}
+                                >
+                                    <div className="nh-collection-image">
+                                        {getCategoryImage(category) ? (
+                                            <img
+                                                src={getCategoryImage(category)}
+                                                alt={getCategoryLabel(category)}
+                                            />
+                                        ) : (
+                                            <div className="nh-image-placeholder">
+                                                <Sparkles size={32} />
                                             </div>
-                                            <div className="category-arrow">
-                                                <AppIcon icon={ArrowUpRight} size={17} className="icon-arrow" />
-                                            </div>
-                                        </Link>
+                                        )}
+
+                                        <span className="nh-collection-index">
+                                            0{index + 1}
+                                        </span>
+
+                                        <span className="nh-collection-arrow">
+                                            <ArrowUpRight size={19} />
+                                        </span>
                                     </div>
-                                );
-                            })}
+
+                                    <div className="nh-collection-info">
+                                        <h3>{getCategoryLabel(category)}</h3>
+                                        <p>Discover something beautiful</p>
+                                    </div>
+                                </Link>
+                            ))}
                         </div>
-                    ) : (
-                        <p className="landing-catalog-state">No categories available yet.</p>
                     )}
                 </section>
 
-                {/* FEATURED PRODUCTS */}
-                <section className="products-section" id="products">
-                    <div className="section-top">
-                        <div>
-                            <span className="section-eyebrow">THE GOOD FINDS</span>
-                            <h2>Featured products<span>.</span></h2>
-                            <p>Some of our picks to make your day better.</p>
-                        </div>
-
-                        <Link to="/products" className="section-link">
-                            Explore all products <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
-                        </Link>
-                    </div>
-
-                    {isLoading ? (
-                        <p className="landing-catalog-state" role="status">Loading products...</p>
-                    ) : featuredProducts.length ? (
-                        <div className="products-grid">
-                            {featuredProducts.map((product) => {
-                                const category = categories.find(
-                                    (item) => item.id === product.category_id,
-                                );
-                                return (
-                                    <article className="product-card" key={product.id}>
-                                        <div className="product-image-wrap">
-                                            {product.image_url ? (
-                                                <img src={product.image_url} alt={product.name} loading="lazy" />
-                                            ) : (
-                                                <div className="landing-product-placeholder">NEXORA</div>
-                                            )}
-                                            <span className="product-label">
-                                                {product.is_featured ? "FEATURED" : "IN STORE"}
-                                            </span>
-                                            <Link
-                                                to={`/products?category=${product.category_id}`}
-                                                className="product-view-btn icon-text"
-                                            >
-                                                Explore collection
-                                                <AppIcon icon={ArrowUpRight} size={14} className="icon-arrow" />
-                                            </Link>
-                                        </div>
-                                        <div className="product-info">
-                                            <span className="product-category">
-                                                {category
-                                                    ? getCategoryLabel(category, categories)
-                                                    : "Nexora"}
-                                            </span>
-                                            <h3>{product.name}</h3>
-                                            <div className="product-pricing">
-                                                <strong>{formatPrice(product.selling_price)}</strong>
-                                                {Number(product.price) > Number(product.selling_price) && (
-                                                    <del>{formatPrice(product.price)}</del>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </article>
-                                );
-                            })}
-                        </div>
-                    ) : (
-                        <p className="landing-catalog-state">No products available yet.</p>
-                    )}
-                </section>
-
-                {/* BRAND MESSAGE */}
-                <section className="brand-section" id="about">
-                    <div className="brand-image">
-                        <img
-                            src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=1000"
-                            alt="Nexora shopping experience"
-                        />
-                    </div>
-
-                    <div className="brand-content">
-                        <span className="section-eyebrow">A LITTLE ABOUT NEXORA</span>
+                {/* BRAND STORY */}
+                <section className="nh-story">
+                    <div className="nh-story-copy">
+                        <span className="nh-eyebrow">THE NEXORA WAY</span>
 
                         <h2>
-                            Shopping should feel
-                            <span> effortless.</span>
+                            Good things.
+                            <br />
+                            <em>Good feeling.</em>
                         </h2>
 
                         <p>
-                            We believe finding something you love should be
-                            simple. Nexora brings together thoughtfully selected
-                            products and a convenient shopping experience,
-                            all in one place.
+                            We believe the things you choose should feel as
+                            good as they look. Explore a considered mix of
+                            style, function and everyday inspiration.
                         </p>
 
-                        <Link to="/products" className="brand-button">
-                            Discover Nexora <AppIcon icon={ArrowUpRight} size={17} className="icon-arrow" />
+                        <Link to="/products" className="nh-story-link">
+                            Discover Our World
+                            <ArrowRight size={17} />
                         </Link>
+
+                        <span className="nh-story-decoration">✳</span>
+                    </div>
+
+                    <div className="nh-story-visual">
+                        <div className="nh-story-visual-inner">
+                            <span>LESS ORDINARY</span>
+                            <strong>
+                                Live
+                                <br />
+                                beautifully.
+                            </strong>
+                            <small>THE NEXORA COLLECTION</small>
+                        </div>
                     </div>
                 </section>
 
-                {/* NEWSLETTER */}
-                <section className="newsletter-section">
-                    <div>
-                        <span className="section-eyebrow">STAY IN THE LOOP</span>
-                        <h2>Good things are worth sharing.</h2>
-                        <p>Discover new arrivals, fresh finds and updates from Nexora.</p>
+                {/* OCCASIONS */}
+                <section className="nh-section nh-occasions">
+                    <div className="nh-section-heading">
+                        <div>
+                            <span className="nh-eyebrow">
+                                A LITTLE SOMETHING FOR EVERY MOMENT
+                            </span>
+                            <h2>
+                                Shop by <em>feeling.</em>
+                            </h2>
+                        </div>
                     </div>
 
-                    <form className="newsletter-form">
+                    <div className="nh-occasion-list">
+                        {occasions.map((item, index) => (
+                            <Link
+                                to="/products"
+                                className="nh-occasion-item"
+                                key={item.title}
+                            >
+                                <span className={`nh-occasion-icon nh-occasion-icon-${index + 1}`}>
+                                    {item.icon}
+                                </span>
+                                <strong>{item.title}</strong>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+
+                {/* FEATURED PRODUCTS */}
+                <section className="nh-section nh-best-sellers">
+                    <div className="nh-section-heading">
+                        <div>
+                            <span className="nh-eyebrow">THE ONES TO KNOW</span>
+                            <h2>
+                                Our <em>favourites.</em>
+                            </h2>
+                        </div>
+
+                        <Link to="/products" className="nh-outline-btn">
+                            View All Products
+                            <ArrowUpRight size={16} />
+                        </Link>
+                    </div>
+
+                    {error ? (
+                        <div className="nh-state-message">
+                            Unable to load products.
+                            <button onClick={retry}>Try Again</button>
+                        </div>
+                    ) : isLoading ? (
+                        <div className="nh-product-grid">
+                            {[1, 2, 3, 4].map((item) => (
+                                <div className="nh-skeleton" key={item} />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="nh-product-grid">
+                            {featuredProducts.map((product) => {
+                                const category = categories.find(
+                                    (item) => item.id === product.category_id
+                                );
+
+                                const price =
+                                    product.selling_price ?? product.price;
+
+                                const hasDiscount =
+                                    product.selling_price != null &&
+                                    product.price != null &&
+                                    Number(product.selling_price) <
+                                    Number(product.price);
+
+                                return (
+                                    <Link
+                                        to={`/products?product=${product.id}`}
+                                        className="nh-product-card"
+                                        key={product.id}
+                                    >
+                                        <div className="nh-product-image">
+                                            {product.image_url ? (
+                                                <img
+                                                    src={product.image_url}
+                                                    alt={product.name}
+                                                />
+                                            ) : (
+                                                <div className="nh-image-placeholder">
+                                                    <PackageCheck size={35} />
+                                                </div>
+                                            )}
+
+                                            {product.is_featured && (
+                                                <span className="nh-product-tag">
+                                                    FEATURED
+                                                </span>
+                                            )}
+
+                                            <span className="nh-product-quick">
+                                                <ArrowUpRight size={18} />
+                                            </span>
+                                        </div>
+
+                                        <div className="nh-product-info">
+                                            <span className="nh-product-category">
+                                                {category
+                                                    ? getCategoryLabel(category)
+                                                    : "NEXORA"}
+                                            </span>
+
+                                            <h3>{product.name}</h3>
+
+                                            <div className="nh-product-price">
+                                                <strong>
+                                                    {formatPrice(price)}
+                                                </strong>
+
+                                                {hasDiscount && (
+                                                    <del>
+                                                        {formatPrice(product.price)}
+                                                    </del>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    )}
+                </section>
+
+                {/* NEWSLETTER */}
+                <section className="nh-newsletter">
+                    <div className="nh-newsletter-copy">
+                        <span className="nh-eyebrow">A NOTE FROM NEXORA</span>
+
+                        <h2>
+                            A little more <em>lovely</em> in your inbox.
+                        </h2>
+
+                        <p>
+                            Get first looks, fresh finds and a little inspiration.
+                        </p>
+                    </div>
+
+                    <form
+                        className="nh-newsletter-form"
+                        onSubmit={(event) => event.preventDefault()}
+                    >
                         <input
                             type="email"
                             placeholder="Enter your email address"
                             aria-label="Email address"
                         />
-                        <button type="button" className="icon-text">
-                            Join Us <AppIcon icon={ArrowUpRight} size={15} className="icon-arrow" />
+
+                        <button type="submit">
+                            Stay in the Loop
+                            <ArrowRight size={16} />
                         </button>
                     </form>
+
+                    <span className="nh-newsletter-flower">✳</span>
                 </section>
             </main>
 
             {/* FOOTER */}
-            <footer className="landing-footer">
-                <div className="footer-main">
-                    <div className="footer-brand">
-                        <a href="/" className="footer-logo">
-                            NEXORA<span>.</span>
-                        </a>
-                        <p>
-                            Discover products you'll love.
-                            Make everyday living better with Nexora.
-                        </p>
+            <footer className="nh-footer">
+                <div className="nh-footer-main">
+                    <div className="nh-footer-brand">
+                        <Link to="/" className="nh-wordmark">
+                            nexora<span>.</span>
+                        </Link>
+                        <p>Discover more. Live beautifully.</p>
                     </div>
 
-                    <div className="footer-column">
-                        <h4>Explore</h4>
-                        <a href="/">Home</a>
-                        <Link to="/products">Shop</Link>
-                        <Link to="/categories">Categories</Link>
-                    </div>
+                    <div className="nh-footer-links">
+                        <div>
+                            <strong>Explore</strong>
+                            <Link to="/products">Shop All</Link>
+                            <Link to="/categories">Categories</Link>
+                        </div>
 
-                    <div className="footer-column">
-                        <h4>Account</h4>
-                        <Link to="/customer/login">Login</Link>
-                        <Link to="/customer/register">Create Account</Link>
-                        <Link to="/cart">Shopping Cart</Link>
-                    </div>
-
-                    <div className="footer-column">
-                        <h4>Information</h4>
-                        <a href="#about">About Nexora</a>
-                        <a href="#about">Contact</a>
-                        <a href="#about">Privacy Policy</a>
+                        <div>
+                            <strong>Help</strong>
+                            <Link to="/customer/login">My Account</Link>
+                            <Link to="/cart">Shopping Bag</Link>
+                        </div>
                     </div>
                 </div>
 
-                <div className="footer-bottom">
-                    <p>© 2026 Nexora. All rights reserved.</p>
-                    <span>MADE FOR EVERYDAY DISCOVERY.</span>
+                <div className="nh-footer-bottom">
+                    <span>
+                        © {new Date().getFullYear()} Nexora. All rights reserved.
+                    </span>
+                    <span>Thoughtfully selected. Made for everyday.</span>
                 </div>
             </footer>
         </div>
     );
 }
-
-export default Landing;

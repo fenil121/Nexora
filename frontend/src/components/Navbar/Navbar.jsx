@@ -1,79 +1,115 @@
 
 import "./Navbar.css";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { useState, useEffect, useRef, useCallback } from "react";
+
+import { useState, useEffect, useRef } from "react";
 import {
-    ChevronDown,
-    CircleAlert,
-    ClipboardList,
-    Home,
-    Info,
-    LoaderCircle,
-    LogIn,
-    Mail,
-    Package,
+    Link,
+    NavLink,
+    useLocation,
+    useNavigate,
+} from "react-router-dom";
+
+import {
     ShoppingCart,
-    Tags,
-    UserPlus,
     UserRound,
+    MoreVertical,
+    Heart,
+    MapPin,
+    Package,
+    Search,
+    X,
 } from "lucide-react";
+
 import { useAuth } from "../../context/auth_context";
-import { getCategoryDestination } from "../../customer/storefront/catalog_utils";
-import AppIcon from "../AppIcon";
+import { getStorefrontCategories } from "../../services/storefront_service";
 
-function Navbar({ categories = [] }) {
-    const { customerApiRequest, isLoading, user } = useAuth();
-    const mainCategories = categories.filter((category) => category.parent_id === null);
+function Navbar({ categories: suppliedCategories, cartCount = 0 }) {
+    const { user, isLoading } = useAuth();
 
+    const navigate = useNavigate();
     const location = useLocation();
-    const [categoryOpen, setCategoryOpen] = useState(false);
-    const [cartCount, setCartCount] = useState(null);
-    const [cartCountError, setCartCountError] = useState("");
-    const categoryRef = useRef(null);
 
-    const refreshCartCount = useCallback(async () => {
-        try {
-            const cart = await customerApiRequest("/cart/");
-            setCartCount(
-                (cart.items || []).reduce((total, item) => total + Number(item.quantity || 0), 0),
-            );
-            setCartCountError("");
-        } catch (error) {
-            if (error?.status === 404) {
-                setCartCount(0);
-                setCartCountError("");
-                return;
-            }
-            setCartCount(null);
-            setCartCountError(error instanceof Error ? error.message : "Unable to load cart count.");
-        }
-    }, [customerApiRequest]);
+    const [searchText, setSearchText] = useState("");
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [loadedCategories, setLoadedCategories] = useState([]);
+    const [categoryError, setCategoryError] = useState("");
+
+    const menuRef = useRef(null);
+    const categories = suppliedCategories ?? loadedCategories;
 
     useEffect(() => {
-        if (user?.role !== "customer") {
+        if (suppliedCategories !== undefined) {
             return undefined;
         }
 
-        refreshCartCount();
-        window.addEventListener("nexora-cart-updated", refreshCartCount);
-        return () => window.removeEventListener("nexora-cart-updated", refreshCartCount);
-    }, [refreshCartCount, user?.id, user?.role]);
+        let isCurrentRequest = true;
 
-    // Close dropdown when route changes
+        getStorefrontCategories()
+            .then((categoryResults) => {
+                if (isCurrentRequest) {
+                    setLoadedCategories(categoryResults);
+                    setCategoryError("");
+                }
+            })
+            .catch((requestError) => {
+                if (isCurrentRequest) {
+                    setCategoryError(
+                        requestError instanceof Error
+                            ? requestError.message
+                            : "Unable to load store categories."
+                    );
+                }
+            });
+
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [suppliedCategories]);
+
+    // Only main categories
+    const mainCategories = categories.filter(
+        (category) => category.parent_id === null
+    );
+
+    // Get subcategories of a main category
+    const getSubCategories = (categoryId) => {
+        return categories.filter(
+            (category) => category.parent_id === categoryId
+        );
+    };
+
+    // Category navigation
+    const getCategoryDestination = (category) => {
+        return `/products?category=${category.id}`;
+    };
+
+    // Search submit
+    const handleSearch = (e) => {
+        e.preventDefault();
+
+        const search = searchText.trim();
+
+        if (!search) return;
+
+        navigate(`/products?search=${encodeURIComponent(search)}`);
+        setSearchText("");
+    };
+
+    // Close three-dot menu on route change
     useEffect(() => {
-        setCategoryOpen(false);
+        setMenuOpen(false);
     }, [location.pathname, location.search]);
 
-    // Close dropdown when clicking outside
+    // Close menu when clicking outside
     useEffect(() => {
-        function handleOutsideClick(event) {
+        const handleOutsideClick = (event) => {
             if (
-                categoryRef.current &&
-                !categoryRef.current.contains(event.target)
+                menuRef.current &&
+                !menuRef.current.contains(event.target)
             ) {
-                setCategoryOpen(false);
+                setMenuOpen(false);
             }
-        }
+        };
 
         document.addEventListener("mousedown", handleOutsideClick);
 
@@ -82,213 +118,207 @@ function Navbar({ categories = [] }) {
         };
     }, []);
 
-    // Categories active state
-    const isCategoryActive =
-        location.pathname.startsWith("/categories") ||
-        (
-            location.pathname === "/products" &&
-            new URLSearchParams(location.search).has("category")
-        );
-
     return (
-        <header className="navbar-wrapper">
-            <nav className="navbar">
+        <header className="nexora-navbar">
 
-                {/* Brand Logo */}
+            {/* ================= TOP ROW ================= */}
+            <div className="navbar-top-row">
+
+                {/* Logo */}
                 <Link to="/" className="navbar-logo">
-                    NEXORA<span>.</span>
+                    NEXORA
                 </Link>
 
-                {/* Navigation Links */}
-                <div className="navbar-links">
+                {/* Search */}
+                <form
+                    className="navbar-search"
+                    onSubmit={handleSearch}
+                >
+                    <input
+                        type="text"
+                        placeholder="Search products, brands..."
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                    />
 
-                    <NavLink
-                        to="/"
-                        end
-                        className={({ isActive }) =>
-                            `nav-link ${isActive ? "active" : ""}`
-                        }
-                    >
-                        <AppIcon icon={Home} size={15} />
-                        Home
-                    </NavLink>
-
-                    <NavLink
-                        to="/products"
-                        end
-                        className={({ isActive }) =>
-                            `nav-link ${isActive ? "active" : ""}`
-                        }
-                    >
-                        <AppIcon icon={Package} size={15} />
-                        Products
-                    </NavLink>
-
-                    <NavLink
-                        to="/account/orders"
-                        className={({ isActive }) =>
-                            `nav-link ${isActive ? "active" : ""}`
-                        }
-                    >
-                        <AppIcon icon={ClipboardList} size={15} />
-                        My Orders
-                    </NavLink>
-
-                    {/* Categories Dropdown */}
-                    <div
-                        className={`navbar-dropdown ${
-                            categoryOpen ? "dropdown-open" : ""
-                        }`}
-                        ref={categoryRef}
-                        onMouseEnter={() => setCategoryOpen(true)}
-                        onMouseLeave={() => setCategoryOpen(false)}
-                    >
+                    {searchText && (
                         <button
                             type="button"
-                            className={`navbar-dropdown-trigger ${
-                                isCategoryActive ? "active" : ""
-                            }`}
-                            aria-expanded={categoryOpen}
-                            onClick={() =>
-                                setCategoryOpen((previous) => !previous)
-                            }
+                            className="search-clear-btn"
+                            onClick={() => setSearchText("")}
                         >
-                            <AppIcon icon={Tags} size={15} />
-                            Categories
-                            <AppIcon
-                                icon={ChevronDown}
-                                size={15}
-                                className="navbar-dropdown-chevron"
-                            />
+                            <X size={16} />
                         </button>
-
-                        <div className="navbar-dropdown-menu">
-
-                            <Link
-                                className="navbar-category-all"
-                                to="/categories"
-                                onClick={() => setCategoryOpen(false)}
-                            >
-                                View all categories
-                            </Link>
-
-                            {mainCategories.map((category) => {
-                                const subcategories = categories.filter(
-                                    (item) => item.parent_id === category.id,
-                                );
-
-                                return (
-                                    <div className="navbar-category-group" key={category.id}>
-                                        <Link
-                                            className="navbar-category-parent"
-                                            to={getCategoryDestination(category, categories)}
-                                            onClick={() => setCategoryOpen(false)}
-                                        >
-                                            {category.name}
-                                        </Link>
-                                        {subcategories.length > 0 && (
-                                            <div className="navbar-subcategory-list">
-                                                {subcategories.map((subcategory) => (
-                                                    <Link
-                                                        className="navbar-subcategory-link"
-                                                        key={subcategory.id}
-                                                        to={getCategoryDestination(subcategory, categories)}
-                                                        onClick={() => setCategoryOpen(false)}
-                                                    >
-                                                        {subcategory.name}
-                                                    </Link>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })}
-
-                        </div>
-                    </div>
-
-                    <NavLink
-                        to="/customer/about"
-                        className={({ isActive }) =>
-                            `nav-link ${isActive ? "active" : ""}`
-                        }
-                    >
-                        <AppIcon icon={Info} size={15} />
-                        About Us
-                    </NavLink>
-
-                    <NavLink
-                        to="/contactus"
-                        className={({ isActive }) =>
-                            `nav-link ${isActive ? "active" : ""}`
-                        }
-                    >
-                        <AppIcon icon={Mail} size={15} />
-                        Contact
-                    </NavLink>
-
-                </div>
-
-                {/* Right Side Actions */}
-                <div className="navbar-actions">
-
-                    {isLoading ? (
-                        <span className="login-btn" role="status">
-                            Checking...
-                        </span>
-                    ) : user ? (
-                        <div className="navbar-account-actions">
-                            {user.role === "customer" && (
-                                <Link
-                                    to="/cart"
-                                    className="navbar-cart-link"
-                                    aria-label={cartCountError
-                                        ? `Cart count unavailable: ${cartCountError}`
-                                        : `Cart, ${cartCount ?? "loading"} items`}
-                                    title={cartCountError || "Cart"}
-                                >
-                                    <AppIcon icon={ShoppingCart} size={23} />
-                                    <span className={`navbar-cart-count${cartCountError ? " has-error" : ""}`}>
-                                        {cartCountError
-                                            ? <AppIcon icon={CircleAlert} size={12} />
-                                            : cartCount === null
-                                                ? <AppIcon icon={LoaderCircle} size={12} />
-                                                : cartCount > 99 ? "99+" : cartCount}
-                                    </span>
-                                </Link>
-                            )}
-                            <Link
-                                to={user.role === "admin" ? "/admin/dashboard" : "/account/settings"}
-                                className="navbar-profile"
-                                aria-label={user.role === "admin" ? "Admin dashboard" : "Settings"}
-                                title={user.role === "admin" ? "Admin dashboard" : "Settings"}
-                            >
-                                <AppIcon icon={UserRound} size={22} />
-                            </Link>
-                        </div>
-                    ) : (
-                        <>
-                            <Link
-                                to="/customer/login"
-                                className="login-btn"
-                            >
-                                <AppIcon icon={LogIn} size={15} />
-                                Login
-                            </Link>
-
-                            <Link
-                                to="/customer/register"
-                                className="register-btn"
-                            >
-                                <AppIcon icon={UserPlus} size={15} />
-                                Register
-                            </Link>
-                        </>
                     )}
 
+                    <button type="submit" className="search-submit-btn">
+                        <Search size={19} />
+                    </button>
+                </form>
+
+                {/* Right Actions */}
+                <div className="navbar-actions">
+
+                    {/* Cart */}
+                    <Link to="/cart" className="navbar-cart">
+                        <ShoppingCart size={21} />
+
+                        {cartCount > 0 && (
+                            <span className="cart-count">
+                                {cartCount}
+                            </span>
+                        )}
+                    </Link>
+
+                    {/* Profile */}
+                    {!isLoading && (
+                        user ? (
+                            <Link
+                                to="/account"
+                                className="navbar-profile"
+                            >
+                                <div className="profile-avatar">
+                                    <UserRound size={19} />
+                                </div>
+
+                                <span className="profile-name">
+                                    {user.name}
+                                </span>
+                            </Link>
+                        ) : (
+                            <Link
+                                to="/customer/login"
+                                className="navbar-login"
+                            >
+                                Login
+                            </Link>
+                        )
+                    )}
+
+                    {/* Three Dot Menu */}
+                    <div className="navbar-more-wrapper" ref={menuRef}>
+
+                        <button
+                            type="button"
+                            className="navbar-more-btn"
+                            onClick={() => setMenuOpen((prev) => !prev)}
+                            aria-label="Open account menu"
+                        >
+                            <MoreVertical size={22} />
+                        </button>
+
+                        {menuOpen && (
+                            <div className="navbar-more-menu">
+
+                                <Link to="/wishlist">
+                                    <Heart size={17} />
+                                    <span>Wishlist</span>
+                                </Link>
+
+                                <Link to="/account/addresses">
+                                    <MapPin size={17} />
+                                    <span>Addresses</span>
+                                </Link>
+
+                                <Link to="/account/orders">
+                                    <Package size={17} />
+                                    <span>My Orders</span>
+                                </Link>
+
+                                <Link to="/cart">
+                                    <ShoppingCart size={17} />
+                                    <span>Cart</span>
+                                </Link>
+
+                                <Link to="/checkout">
+                                    <ShoppingCart size={17} />
+                                    <span>Checkout</span>
+                                </Link>
+
+                            </div>
+                        )}
+                    </div>
+
                 </div>
+            </div>
+
+
+            {/* ================= SECOND ROW ================= */}
+            <nav className="navbar-secondary-row">
+
+                <NavLink to="/customer/about">
+                    About Us
+                </NavLink>
+
+                <NavLink to="/contactus">
+                    Contact Us
+                </NavLink>
+
+                <NavLink to="/account">
+                    Profile
+                </NavLink>
+
+                <NavLink to="/account/settings">
+                    Settings
+                </NavLink>
 
             </nav>
+
+
+            {/* ================= CATEGORY ROW ================= */}
+            <nav
+                className="navbar-category-row"
+                aria-label="Product categories"
+                aria-busy={suppliedCategories === undefined && !categories.length && !categoryError}
+            >
+
+                {mainCategories.length ? mainCategories.map((category) => {
+                    const subCategories = getSubCategories(category.id);
+
+                    return (
+                        <div
+                            className="navbar-category-item"
+                            key={category.id}
+                        >
+
+                            <Link
+                                to={getCategoryDestination(category)}
+                                className="navbar-category-link"
+                            >
+                                {category.name}
+                            </Link>
+
+                            {/* Subcategory Dropdown */}
+                            {subCategories.length > 0 && (
+                                <div className="navbar-subcategory-dropdown">
+
+                                    {subCategories.map((subCategory) => (
+                                        <Link
+                                            key={subCategory.id}
+                                            to={getCategoryDestination(subCategory)}
+                                            className="navbar-subcategory-link"
+                                        >
+                                            {subCategory.name}
+                                        </Link>
+                                    ))}
+
+                                </div>
+                            )}
+
+                        </div>
+                    );
+                }) : categoryError ? (
+                    <span className="navbar-category-error" role="status">
+                        Categories are temporarily unavailable.
+                    </span>
+                ) : suppliedCategories === undefined ? (
+                    <span className="navbar-category-loading" role="status">
+                        Loading categories...
+                    </span>
+                ) : null}
+
+            </nav>
+
         </header>
     );
 }

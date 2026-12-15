@@ -5,7 +5,7 @@ import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import { formatPrice } from "../storefront/catalog_utils";
 import { downloadFile } from "../../services/download_file";
-import { CustomerLayout, AccountLinks, RequestError, formatStatus } from "./AccountShared";
+import { CustomerLayout, RequestError, formatStatus } from "./AccountShared";
 
 
 function OrderDetailsPage() {
@@ -87,7 +87,6 @@ function OrderDetailsPage() {
 
     return (
         <CustomerLayout title="Order details">
-            <AccountLinks />
             <RequestError message={error} onRetry={retryOrder} />
             {isLoading ? (
                 <p className="customer-account-state" role="status">Loading order...</p>

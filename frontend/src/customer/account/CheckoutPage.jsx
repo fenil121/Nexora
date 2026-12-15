@@ -5,7 +5,7 @@ import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/auth_context";
 import { formatPrice } from "../storefront/catalog_utils";
 import { notifyCartUpdated } from "../../services/cart_events";
-import { CustomerLayout, AccountLinks, RequestError } from "./AccountShared";
+import { CustomerLayout, RequestError } from "./AccountShared";
 
 
 function CheckoutPage() {
@@ -138,7 +138,6 @@ function CheckoutPage() {
 
     return (
         <CustomerLayout title="Checkout">
-            <AccountLinks />
             <RequestError message={error} onRetry={retryCheckout} />
             {isLoading ? (
                 <p className="customer-account-state" role="status">Preparing checkout...</p>

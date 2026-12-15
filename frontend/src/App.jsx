@@ -30,6 +30,7 @@ import About from "./customer/aboutus/about";
 import Contact from "./customer/contactus/contact";
 import ContactMessages from "./admin/contact/contact_messages";
 import ContactDetails from "./admin/contact/contact_details";
+import WishlistPage from "./customer/wishlist/Wishlist";
 
 function CustomerOnly({ children }) {
     const location = useLocation();
@@ -84,6 +85,7 @@ function App() {
                     <Route path="/admin/products/add" element={<AddProduct />} />
                     <Route path="/admin/products/:productId/edit" element={<AddProduct />} />
                     <Route path="/admin/categories/add" element={<AddCategory />} />
+                    <Route path="/wishlist" element={<WishlistPage />} />
                 </Routes>
             </AuthProvider>
         </BrowserRouter>
