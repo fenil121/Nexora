@@ -12,3 +12,5 @@ from app.models.payment import Payment
 from app.models.password_reset_otp import PasswordResetOTP
 from app.models.contact import ContactMessage
 from app.models.contact_reply import ContactReply
+from app.models.wishlist import Wishlist
+from app.models.product_review import ProductReview

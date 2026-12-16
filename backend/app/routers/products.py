@@ -78,3 +78,27 @@ def list_paginated_storefront_products(
         "total_pages": (total + limit - 1) // limit,
     }
 
+
+@router.get("/search", response_model=list[ProductOut])
+def search_storefront_products(
+    search: str = Query(..., min_length=1, max_length=150),
+    db: Session = Depends(get_db),
+):
+    search_term = f"%{search.strip()}%"
+
+    products = (
+        db.query(Product)
+        .filter(
+            Product.is_active.is_(True),
+            (
+                Product.name.ilike(search_term)
+                | Product.brand.ilike(search_term)
+                | Product.sku.ilike(search_term)
+            )
+        )
+        .order_by(Product.is_featured.desc(), Product.created_at.desc())
+        .limit(20)
+        .all()
+    )
+
+    return products

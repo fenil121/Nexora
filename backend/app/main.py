@@ -21,7 +21,9 @@ from app.routers import (auth,
     gmail,
     contact,
     payment,
-    receipt
+    receipt,
+    wishlist,
+    reviews
     )
 
 app = FastAPI()
@@ -56,3 +58,5 @@ app.include_router(gmail.router)
 app.include_router(contact.router)
 app.include_router(payment.router)
 app.include_router(receipt.router)
+app.include_router(wishlist.router)
+app.include_router(reviews.router)

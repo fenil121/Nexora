@@ -257,6 +257,7 @@ def logout(
     return {"message": "Logged out"}
 
 
+
 @router.get("/me")
 def get_me(current_user: User = Depends(get_current_user)):
     return {
@@ -266,7 +267,6 @@ def get_me(current_user: User = Depends(get_current_user)):
         "phone_number": current_user.phone_number,
         "role": current_user.role,
     }
-
 
 
 # ---------------- EDIT PROFILE API ----------------
