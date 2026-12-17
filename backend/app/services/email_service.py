@@ -1,3 +1,4 @@
+
 import smtplib
 from email.message import EmailMessage
 
@@ -16,29 +17,37 @@ def send_email(
     message["From"] = settings.EMAIL_FROM
     message["To"] = to_email
 
-    # Plain text email
     message.set_content(body)
 
-    # HTML email
     if html_body:
         message.add_alternative(html_body, subtype="html")
 
     try:
         with smtplib.SMTP(
             settings.EMAIL_HOST,
-            settings.EMAIL_PORT
+            settings.EMAIL_PORT,
+            timeout=20
         ) as server:
 
+            # SMTP server sathe initial handshake
+            server.ehlo()
+
+            # Secure TLS connection establish kare
             server.starttls()
 
+            # TLS pachhi fari handshake kare
+            server.ehlo()
+
+            # Gmail App Password thi login kare
             server.login(
-                settings.EMAIL_USERNAME,
-                settings.EMAIL_PASSWORD
+                settings.EMAIL_USERNAME.strip(),
+                settings.EMAIL_PASSWORD.strip().replace(" ", "")
             )
 
+            # Email send kare
             server.send_message(message)
 
     except Exception as e:
         raise RuntimeError(
-            f"Email sending failed: {str(e)}"
-        )
+            f"Email sending failed: {type(e).__name__}: {str(e)}"
+        ) from e

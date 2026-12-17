@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import {
     Link,
@@ -46,6 +45,9 @@ function StoreProducts() {
     const [wishlistItems, setWishlistItems] = useState([]);
     const [wishlistLoading, setWishlistLoading] = useState({});
     const [wishlistToast, setWishlistToast] = useState(null);
+
+    // Product rating summaries
+    const [ratingSummaries, setRatingSummaries] = useState({});
 
     const toastTimer = useRef(null);
 
@@ -98,7 +100,84 @@ function StoreProducts() {
         };
     }, [status, user, customerApiRequest]);
 
-    // Show success message for exactly 300 milliseconds.
+    // Load rating summary for each visible product.
+    useEffect(() => {
+        let isMounted = true;
+
+        if (!products.length) {
+            setRatingSummaries({});
+            return () => {
+                isMounted = false;
+            };
+        }
+
+        const visibleProductIds = products.map((product) => product.id);
+
+        setRatingSummaries((previous) => {
+            const next = {};
+
+            visibleProductIds.forEach((productId) => {
+                next[productId] = previous[productId] || {
+                    status: "loading",
+                };
+            });
+
+            return next;
+        });
+
+        async function loadRatingSummaries() {
+            const results = await Promise.all(
+                products.map(async (product) => {
+                    try {
+                        const summary = await customerApiRequest(
+                            `/reviews/summary/${product.id}`
+                        );
+
+                        return {
+                            productId: product.id,
+                            data: {
+                                status: "loaded",
+                                average_rating: summary?.average_rating ?? null,
+                                total_reviews: Number(summary?.total_reviews) || 0,
+                            },
+                        };
+                    } catch (error) {
+                        console.error(
+                            `Unable to load rating for product ${product.id}:`,
+                            error
+                        );
+
+                        return {
+                            productId: product.id,
+                            data: {
+                                status: "error",
+                            },
+                        };
+                    }
+                })
+            );
+
+            if (!isMounted) return;
+
+            setRatingSummaries(() => {
+                const next = {};
+
+                results.forEach(({ productId, data }) => {
+                    next[productId] = data;
+                });
+
+                return next;
+            });
+        }
+
+        loadRatingSummaries();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [products, customerApiRequest]);
+
+    // Show wishlist success message.
     function showWishlistToast(productId, message) {
         if (toastTimer.current) {
             clearTimeout(toastTimer.current);
@@ -255,10 +334,7 @@ function StoreProducts() {
                             <option value="">All categories</option>
 
                             {categories.map((category) => (
-                                <option
-                                    key={category.id}
-                                    value={category.id}
-                                >
+                                <option key={category.id} value={category.id}>
                                     {getCategoryLabel(category, categories)}
                                 </option>
                             ))}
@@ -284,10 +360,7 @@ function StoreProducts() {
 
                     <fieldset className="storefront-price-range">
                         <legend className="icon-field-label">
-                            <AppIcon
-                                icon={SlidersHorizontal}
-                                size={14}
-                            />
+                            <AppIcon icon={SlidersHorizontal} size={14} />
                             Price range
                         </legend>
 
@@ -318,10 +391,7 @@ function StoreProducts() {
 
                     <label className="storefront-catalog-filter storefront-sort-filter">
                         <span className="icon-field-label">
-                            <AppIcon
-                                icon={ArrowDownWideNarrow}
-                                size={14}
-                            />
+                            <AppIcon icon={ArrowDownWideNarrow} size={14} />
                             Sort by
                         </span>
 
@@ -345,10 +415,7 @@ function StoreProducts() {
                 </div>
 
                 {error && (
-                    <div
-                        className="storefront-catalog-error"
-                        role="alert"
-                    >
+                    <div className="storefront-catalog-error" role="alert">
                         <p>{error}</p>
 
                         <button
@@ -363,10 +430,7 @@ function StoreProducts() {
                 )}
 
                 {isLoading ? (
-                    <p
-                        className="storefront-catalog-state"
-                        role="status"
-                    >
+                    <p className="storefront-catalog-state" role="status">
                         Loading products...
                     </p>
                 ) : products.length ? (
@@ -379,14 +443,20 @@ function StoreProducts() {
                         <div className="storefront-product-grid">
                             {products.map((product) => {
                                 const category = categories.find(
-                                    (item) =>
-                                        item.id === product.category_id
+                                    (item) => item.id === product.category_id
                                 );
 
                                 const isWishlisted = wishlistItems.some(
-                                    (item) =>
-                                        item.product_id === product.id
+                                    (item) => item.product_id === product.id
                                 );
+
+                                const ratingSummary =
+                                    ratingSummaries[product.id];
+
+                                const hasRating =
+                                    ratingSummary?.status === "loaded" &&
+                                    ratingSummary.total_reviews > 0 &&
+                                    ratingSummary.average_rating !== null;
 
                                 return (
                                     <article
@@ -415,20 +485,13 @@ function StoreProducts() {
                                                 </Link>
                                             )}
 
-                                            {/* Wishlist heart button */}
                                             <button
                                                 type="button"
                                                 className={`storefront-wishlist-button ${
-                                                    isWishlisted
-                                                        ? "is-wishlisted"
-                                                        : ""
+                                                    isWishlisted ? "is-wishlisted" : ""
                                                 }`}
-                                                onClick={() =>
-                                                    handleWishlistToggle(product)
-                                                }
-                                                disabled={
-                                                    Boolean(wishlistLoading[product.id])
-                                                }
+                                                onClick={() => handleWishlistToggle(product)}
+                                                disabled={Boolean(wishlistLoading[product.id])}
                                                 aria-label={
                                                     isWishlisted
                                                         ? "Remove from wishlist"
@@ -441,17 +504,12 @@ function StoreProducts() {
                                                 }
                                             >
                                                 <Heart
-                                                    size={19}
-                                                    fill={
-                                                        isWishlisted
-                                                            ? "currentColor"
-                                                            : "none"
-                                                    }
+                                                    size={16}
+                                                    fill={isWishlisted ? "currentColor" : "none"}
                                                     strokeWidth={2}
                                                 />
                                             </button>
 
-                                            {/* 300ms wishlist popup */}
                                             {wishlistToast?.productId === product.id && (
                                                 <span
                                                     key={`${product.id}-${wishlistToast.message}`}
@@ -468,21 +526,18 @@ function StoreProducts() {
 
                                             {product.is_featured && (
                                                 <span className="storefront-product-badge">
-                                                    FEATURED
+                                                    🎉 Featured
                                                 </span>
                                             )}
                                         </div>
 
-                                        <div className="storefront-product-details">
-                                            <span className="storefront-product-category">
-                                                {category
-                                                    ? getCategoryLabel(
-                                                          category,
-                                                          categories
-                                                      )
-                                                    : "Nexora"}
-                                            </span>
+                                        <span className="storefront-product-category">
+                                            {category
+                                                ? getCategoryLabel(category, categories)
+                                                : "Nexora"}
+                                        </span>
 
+                                        <div className="storefront-product-details">
                                             <h2>
                                                 <Link
                                                     to={`/products/${product.id}`}
@@ -492,24 +547,29 @@ function StoreProducts() {
                                                 </Link>
                                             </h2>
 
-                                            {product.brand && (
-                                                <p className="storefront-product-brand">
-                                                    {product.brand}
-                                                </p>
-                                            )}
-
                                             <div className="storefront-product-price">
                                                 <strong>
-                                                    {formatPrice(
-                                                        product.selling_price
-                                                    )}
+                                                    {formatPrice(product.selling_price)}
                                                 </strong>
 
+                                                {hasRating && (
+                                                    <span
+                                                        className="storefront-product-rating"
+                                                        aria-label={`${Number(ratingSummary.average_rating).toFixed(1)} out of 5 stars, ${ratingSummary.total_reviews} reviews`}
+                                                    >
+                                                        <span className="storefront-rating-star">★</span>
+                                                        {Number(ratingSummary.average_rating).toFixed(1)}
+                                                        {" "}({ratingSummary.total_reviews})
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="storefront-product-offer">
                                                 {Number(product.price) >
                                                     Number(product.selling_price) && (
-                                                    <del>
-                                                        {formatPrice(product.price)}
-                                                    </del>
+                                                    <>
+                                                        <del>{formatPrice(product.price)}</del>
+                                                    </>
                                                 )}
                                             </div>
                                         </div>
@@ -544,18 +604,13 @@ function StoreProducts() {
                                 <button
                                     type="button"
                                     className="icon-text"
-                                    disabled={
-                                        page >= totalPages || isLoading
-                                    }
+                                    disabled={page >= totalPages || isLoading}
                                     onClick={() =>
                                         setPage((current) => current + 1)
                                     }
                                 >
                                     Next
-                                    <AppIcon
-                                        icon={ChevronRight}
-                                        size={15}
-                                    />
+                                    <AppIcon icon={ChevronRight} size={15} />
                                 </button>
                             </nav>
                         )}

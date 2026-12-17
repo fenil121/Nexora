@@ -23,8 +23,10 @@ from app.routers import (auth,
     payment,
     receipt,
     wishlist,
-    reviews
-    )
+    reviews,
+    admin_rating,
+    setting
+)
 
 app = FastAPI()
 
@@ -60,3 +62,5 @@ app.include_router(payment.router)
 app.include_router(receipt.router)
 app.include_router(wishlist.router)
 app.include_router(reviews.router)
+app.include_router(admin_rating.router)
+app.include_router(setting.router)

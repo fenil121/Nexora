@@ -280,7 +280,7 @@ function Navbar({ categories: suppliedCategories, cartCount = 0 }) {
                             className="navbar-category-item"
                             key={category.id}
                         >
-
+                            
                             <Link
                                 to={getCategoryDestination(category)}
                                 className="navbar-category-link"

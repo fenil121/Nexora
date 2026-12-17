@@ -1,0 +1,235 @@
+.email-otp-page {
+    width: 100%;
+    min-height: 65vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+}
+
+.email-otp-card {
+    width: 100%;
+    max-width: 470px;
+    padding: 38px;
+    background: #ffffff;
+    border: 1px solid #e7e2dc;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(55, 42, 32, 0.07);
+}
+
+.email-otp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #76695e;
+    font-size: 14px;
+    text-decoration: none;
+    margin-bottom: 28px;
+}
+
+.email-otp-back:hover {
+    color: #49372b;
+}
+
+.email-otp-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f2eee9;
+    color: #604b3d;
+    border-radius: 16px;
+    margin-bottom: 22px;
+}
+
+.email-otp-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.email-otp-card h2 {
+    color: #382c25;
+    font-size: 25px;
+    font-weight: 650;
+    margin: 0 0 12px;
+}
+
+.email-otp-description {
+    color: #81766d;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 25px;
+}
+
+.email-otp-success,
+.email-otp-error {
+    padding: 12px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.email-otp-success {
+    color: #28734b;
+    background: #edf8f1;
+    border: 1px solid #d2eadb;
+}
+
+.email-otp-error {
+    color: #a33c3c;
+    background: #fff0f0;
+    border: 1px solid #f1d4d4;
+}
+
+.email-otp-card form label {
+    display: block;
+    color: #493b32;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.email-otp-input-wrapper {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border: 1px solid #ded8d1;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    color: #8a7d72;
+}
+
+.email-otp-input-wrapper:focus-within {
+    border-color: #806653;
+    box-shadow: 0 0 0 3px rgba(128, 102, 83, 0.10);
+}
+
+.email-otp-input-wrapper svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+.email-otp-input-wrapper input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #382c25;
+    font-size: 16px;
+    letter-spacing: 3px;
+}
+
+.email-otp-input-wrapper input::placeholder {
+    letter-spacing: 0;
+    color: #aaa19a;
+}
+
+.email-otp-verify-btn {
+    width: 100%;
+    height: 49px;
+    border: none;
+    border-radius: 10px;
+    background: #49372b;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.email-otp-verify-btn:hover:not(:disabled) {
+    background: #604b3d;
+}
+
+.email-otp-verify-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.email-otp-resend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 24px;
+    color: #81766d;
+    font-size: 13px;
+}
+
+.email-otp-resend button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #604b3d;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.email-otp-resend button:disabled {
+    color: #aaa19a;
+    cursor: not-allowed;
+}
+
+.email-otp-resend button svg {
+    width: 14px;
+    height: 14px;
+}
+
+@media (max-width: 520px) {
+    .email-otp-page {
+        padding: 20px 12px;
+    }
+
+    .email-otp-card {
+        padding: 25px 20px;
+    }
+
+    .email-otp-card h2 {
+        font-size: 22px;
+    }
+}
+
+.email-otp-registered {
+    padding: 14px;
+    background: #f7f4f0;
+    border: 1px solid #e7e0d8;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.email-otp-registered > span {
+    display: block;
+    color: #81766d;
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.email-otp-email-value {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #49372b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.email-otp-email-value svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.email-otp-email-value strong {
+    font-weight: 600;
+}

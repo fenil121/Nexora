@@ -1,5 +1,17 @@
+
 import { useState } from "react";
-import { ClipboardList, CreditCard, LayoutDashboard, Mail, Menu, Package, Tags, X } from "lucide-react";
+import {
+    ClipboardList,
+    CreditCard,
+    LayoutDashboard,
+    Mail,
+    Menu,
+    Package,
+    Tags,
+    Star,
+    X
+} from "lucide-react";
+
 import AppIcon from "../../components/AppIcon";
 import { NavLink } from "react-router-dom";
 import "./navbar.css";
@@ -11,6 +23,7 @@ const navigationItems = [
     { label: "Messages", to: "/admin/contact-messages", icon: Mail },
     { label: "Products", to: "/admin/products", icon: Package },
     { label: "Categories", to: "/admin/categories/add", icon: Tags },
+    { label: "Reviews", to: "/admin/reviews", icon: Star },
 ];
 
 function AdminNavbar() {

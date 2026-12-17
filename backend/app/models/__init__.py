@@ -14,3 +14,5 @@ from app.models.contact import ContactMessage
 from app.models.contact_reply import ContactReply
 from app.models.wishlist import Wishlist
 from app.models.product_review import ProductReview
+from app.models.email_change_otp import EmailChangeOTP
+from app.models.email_change_verification import EmailChangeVerification

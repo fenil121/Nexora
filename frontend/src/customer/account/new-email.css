@@ -1,0 +1,290 @@
+
+/* ========================================
+   NEW EMAIL PAGE
+======================================== */
+
+.new-email-page {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ---------- Back Link ---------- */
+
+.new-email-back-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    color: #604b3f;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.new-email-back-link:hover {
+    color: #44352e;
+}
+
+/* ---------- Main Card ---------- */
+
+.new-email-card {
+    width: 100%;
+    max-width: 560px;
+    margin: 10px auto;
+    padding: 34px;
+    background: #ffffff;
+    border: 1px solid #e5e0dc;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(68, 53, 46, 0.04);
+}
+
+/* ---------- Icon ---------- */
+
+.new-email-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    background: #eee8e2;
+    color: #604b3f;
+    border-radius: 14px;
+}
+
+/* ---------- Heading ---------- */
+
+.new-email-card h2 {
+    margin: 0 0 10px;
+    color: #44352e;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.new-email-description {
+    margin: 0 0 25px;
+    color: #77716c;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ---------- Form ---------- */
+
+.new-email-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.new-email-card label {
+    color: #44352e;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.new-email-card input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #dcd5ce;
+    border-radius: 9px;
+    outline: none;
+    background: #ffffff;
+    color: #44352e;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.new-email-card input::placeholder {
+    color: #a39b95;
+}
+
+.new-email-card input:focus {
+    border-color: #8c7463;
+    box-shadow: 0 0 0 3px rgba(96, 75, 63, 0.10);
+}
+
+/* ---------- OTP Input ---------- */
+
+.new-email-card .new-email-otp-input {
+    text-align: center;
+    letter-spacing: 8px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* ---------- New Email Target ---------- */
+
+.new-email-target {
+    margin: -14px 0 24px;
+    color: #604b3f;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Primary Button ---------- */
+
+.new-email-primary-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 12px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #604b3f;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease,
+                opacity 0.2s ease;
+}
+
+.new-email-primary-button:hover:not(:disabled) {
+    background: #44352e;
+}
+
+.new-email-primary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---------- Messages ---------- */
+
+.new-email-error {
+    margin: 3px 0 0;
+    color: #c0392b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.new-email-success {
+    margin: 3px 0 0;
+    color: #287a49;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ---------- Resend OTP ---------- */
+
+.new-email-resend {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.new-email-resend p {
+    margin: 0;
+    color: #77716c;
+    font-size: 13px;
+}
+
+.new-email-resend strong {
+    color: #604b3f;
+}
+
+.new-email-resend button,
+.new-email-change-address {
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #604b3f;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.new-email-resend button:hover,
+.new-email-change-address:hover {
+    color: #44352e;
+    text-decoration: underline;
+}
+
+.new-email-resend button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.new-email-change-address {
+    display: block;
+    margin: 12px auto 0;
+}
+
+/* ---------- Security Note ---------- */
+
+.new-email-security-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 22px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid #eee9e4;
+    color: #89817b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.new-email-security-note svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #604b3f;
+}
+
+/* ---------- Back Button: Missing Verification ---------- */
+
+.new-email-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 12px 18px;
+    border-radius: 9px;
+    background: #604b3f;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.new-email-back-button:hover {
+    background: #44352e;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 600px) {
+    .new-email-card {
+        margin: 0;
+        padding: 24px 20px;
+    }
+
+    .new-email-card h2 {
+        font-size: 20px;
+    }
+
+    .new-email-description {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 400px) {
+    .new-email-card {
+        padding: 20px 16px;
+    }
+
+    .new-email-card .new-email-otp-input {
+        letter-spacing: 6px;
+    }
+}

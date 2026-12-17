@@ -1,0 +1,274 @@
+
+/* ========================================
+   CUSTOMER SETTINGS PAGE
+======================================== */
+
+.customer-settings-page {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ---------- Header ---------- */
+
+.customer-settings-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: #f4f1ed;
+    border: 1px solid #e4ded7;
+    border-radius: 14px;
+}
+
+.customer-settings-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #e8e0d8;
+    color: #604b3f;
+    border-radius: 12px;
+}
+
+.customer-settings-header h2 {
+    margin: 0 0 6px;
+    color: #44352e;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.customer-settings-header p {
+    margin: 0;
+    color: #77716c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ---------- Main Layout ---------- */
+
+.customer-settings-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+/* ---------- Left Sidebar ---------- */
+
+.customer-settings-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #e5e0dc;
+    border-radius: 14px;
+}
+
+.customer-settings-sidebar button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #6e625b;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.customer-settings-sidebar button:hover {
+    background: #f5f1ed;
+    color: #604b3f;
+}
+
+.customer-settings-sidebar button.active {
+    background: #eae3dc;
+    color: #503c31;
+}
+
+.customer-settings-sidebar button svg {
+    flex-shrink: 0;
+}
+
+/* ---------- Right Content Panel ---------- */
+
+.customer-settings-content {
+    min-width: 0;
+    min-height: 300px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e5e0dc;
+    border-radius: 14px;
+}
+
+.settings-content-heading {
+    margin-bottom: 24px;
+}
+
+.settings-content-heading h2 {
+    margin: 0 0 9px;
+    color: #44352e;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.settings-content-heading p {
+    margin: 0;
+    color: #77716c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ---------- Email Verification Methods ---------- */
+
+.settings-method-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.settings-method-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #e5e0dc;
+    border-radius: 12px;
+    background: #ffffff;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s ease,
+                background 0.2s ease,
+                transform 0.2s ease;
+}
+
+.settings-method-card:hover {
+    border-color: #b9a697;
+    background: #faf8f6;
+    transform: translateY(-2px);
+}
+
+.settings-method-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #eee8e2;
+    color: #604b3f;
+}
+
+.settings-method-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-method-info h3 {
+    margin: 0 0 6px;
+    color: #44352e;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.settings-method-info p {
+    margin: 0;
+    color: #77716c;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.settings-method-card > svg {
+    flex-shrink: 0;
+    color: #604b3f;
+}
+
+/* ---------- Responsive: Tablet ---------- */
+
+@media (max-width: 768px) {
+    .customer-settings-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .customer-settings-sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .customer-settings-sidebar button {
+        flex: 1 1 200px;
+    }
+
+    .customer-settings-content {
+        padding: 22px;
+    }
+}
+
+/* ---------- Responsive: Mobile ---------- */
+
+@media (max-width: 480px) {
+    .customer-settings-page {
+        gap: 16px;
+    }
+
+    .customer-settings-header {
+        padding: 18px;
+        gap: 12px;
+    }
+
+    .customer-settings-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .customer-settings-header h2 {
+        font-size: 18px;
+    }
+
+    .customer-settings-header p {
+        font-size: 13px;
+    }
+
+    .customer-settings-sidebar {
+        flex-direction: column;
+    }
+
+    .customer-settings-sidebar button {
+        flex: auto;
+        padding: 12px;
+    }
+
+    .customer-settings-content {
+        padding: 18px;
+    }
+
+    .settings-method-card {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .settings-method-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .settings-method-info h3 {
+        font-size: 15px;
+    }
+
+    .settings-method-info p {
+        font-size: 12px;
+    }
+}

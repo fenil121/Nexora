@@ -17,11 +17,7 @@ router = APIRouter(
 )
 
 
-@router.post(
-    "/submit",
-    response_model=ContactMessageOut,
-    status_code=status.HTTP_201_CREATED
-)
+@router.post( "/submit",response_model=ContactMessageOut,status_code=status.HTTP_201_CREATED)
 def submit_contact_message(
     contact_data: ContactSubmit,
     current_user: User = Depends(get_current_user),
